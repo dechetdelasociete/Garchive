@@ -620,7 +620,7 @@ function modalBox(html){
 
 /* ---------- Connexion à Supabase + comptes (Supabase Auth) ---------- */
 /* ⚠ À REMPLIR : Supabase → Project Settings → API (l'URL et la clé « anon public » ; cette clé est faite pour être publique) */
-const SB_URL='https://lwlknkypyaaxvvhrxiss.supabase.co/rest/v1/',SB_KEY='sb_publishable_UX5mc8dpB0vPegATnUjzuQ_HCctAorZ';
+const SB_URL='https://lwlknkypyaaxvvhrxiss.supabase.co',SB_KEY='sb_publishable_UX5mc8dpB0vPegATnUjzuQ_HCctAorZ';
 const sbOn=!/VOTRE/.test(SB_URL)&&!!window.supabase;                 // vrai si la configuration est faite
 const sb=sbOn?window.supabase.createClient(SB_URL,SB_KEY):null;      // client Supabase
 const mail=p=>p.toLowerCase()+'@wiki-membres.app';                   // Supabase exige un e-mail : on le fabrique à partir du pseudo
