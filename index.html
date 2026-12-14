@@ -202,7 +202,7 @@ body.out #top,body.out #layout,body.out #footer,body.out #notice{display:none}  
     <a href="#" data-perm="backup" id="imp">Restaurer une sauvegarde (remplace tout)</a>
     <input type="file" id="impfile" accept=".json,.html,.htm" hidden>
   </nav>
-  <main id="main">Chargement…</main>
+  <main id="main">Si tu vois sa c que sa marchera probablement pas…</main>
   <aside id="members"></aside>
 </div>
 <div id="footer"></div>
@@ -566,6 +566,7 @@ async function init(){
    la sécurité est donc « de confort » (elle empêche l’usage normal,
    pas un utilisateur expert). Les messages circulent entre les comptes
    d’un même navigateur/appareil, ou via un export du wiki.
+   sybau bro
    ===================================================================== */
 const SK='wiki_session_v1';          // clé où est gardée la session (qui est connecté)
 let uid=null,msgRedraw=null;         // uid = compte connecté ; msgRedraw = fonction de rafraîchissement de la messagerie
@@ -576,7 +577,7 @@ function ensureAuth(a){
   a=a||{};a.users=a.users||{};a.convs=a.convs||{};a.roles=a.roles||{};
   if(a.open===undefined)a.open=true;                       // inscriptions ouvertes ou non
   const all={};Object.keys(PERMS).forEach(k=>all[k]=true);
-  a.roles.admin={id:'admin',name:'Admin',color:(a.roles.admin||{}).color||'#d33',admin:true,perms:all};
+  a.roles.admin={id:'admin',name:'Sigma',color:(a.roles.admin||{}).color||'#d33',admin:true,perms:all};
   if(!a.roles.membre)a.roles.membre={id:'membre',name:'Membre',color:'#3366cc',perms:{msg:true,groups:true}};
   if(!a.roles[a.defRole])a.defRole='membre';               // rôle donné aux nouveaux comptes
   return a;
@@ -588,7 +589,7 @@ const rid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36);    
 const go=h=>location.hash===h?route():(location.hash=h);                          // change de page (ou recharge si identique)
 /* Vrai si le compte connecté possède la permission p (les admins ont tout) */
 function can(p){const u=me();if(!u)return false;const r=roleOf(u);return !!r&&(!!r.admin||!!(r.perms&&r.perms[p]))}
-const denied=()=>setMain('<h1 class="title">Accès refusé</h1><p>Ton rôle n’a pas la permission de faire cela. Demande à un administrateur.</p>');
+const denied=()=>setMain('<h1 class="title">Accès refusé</h1><p>bahahahaha la honte tu peux meme pas faire sa</p>');
 /* Photo de profil : la sienne, sinon celle par défaut (Paramètres), sinon la 1re lettre du pseudo */
 function av(u,s=32){
   const src=u.avatar||(db.settings.avatarDefault&&fileURLs[db.settings.avatarDefault]),st=`width:${s}px;height:${s}px;font-size:${s/2}px`;
@@ -665,13 +666,13 @@ async function authScreen(notice=''){
     }
     if(!/^[A-Za-z0-9_-]{2,24}$/.test(u))return err('Pseudo : 2 à 24 caractères (lettres, chiffres, _ ou -).');
     if(p.length<6)return err('Mot de passe : 6 caractères minimum.');
-    if(p!==$('#lp2').value)return err('Les deux mots de passe sont différents.');
+    if(p!==$('#lp2').value)return err('t con ou tu fait expres');
     try{
       await pseudoAuth('signup',u,p);
 
       const userResult=await sb.auth.getUser();
       const user=userResult.data&&userResult.data.user;
-      if(userResult.error||!user)throw new Error('Compte créé, mais utilisateur introuvable.');
+      if(userResult.error||!user)throw new Error('Compte créé, mais utilisateur introuvable (mdr)');
 
       // Le wiki a besoin d’une ligne de profil dans store pour reconnaître le compte.
       const check=await sb.from('store')
@@ -857,7 +858,7 @@ function chrome(){
   document.querySelectorAll('[data-perm]').forEach(a=>a.hidden=!can(a.dataset.perm));
   $('#me').innerHTML=`<a href="#/user/${u.id}" class="mem" style="padding:0">${av(u,28)}<b>${esc(u.pseudo)}</b></a><button class="sec" id="lo">Déconnexion</button>`;
   $('#lo').onclick=logout;
-  const n=myConvs().filter(isUnread).length;$('#msgLink').hidden=!can('msg');$('#msgLink').textContent='💬 Messages'+(n?` (${n})`:'');
+  const n=myConvs().filter(isUnread).length;$('#msgLink').hidden=!can('msg');$('#msgLink').textContent='Chaturbate'+(n?` (${n})`:'');
   const m=$('#members'),list=Object.values(db.auth.users).sort((a,b)=>a.pseudo.localeCompare(b.pseudo,'fr'));
   m.hidden=!db.settings.membersShow;
   m.innerHTML=`<h4>Membres (${list.length})</h4>`+list.map(x=>{const r=roleOf(x);return `<a class="mem" href="#/user/${x.id}">${av(x,32)}<span><b style="color:${esc(r.color)}">${esc(x.pseudo)}</b><br><small class="muted">${esc(r.name)}</small></span></a>`}).join('');
