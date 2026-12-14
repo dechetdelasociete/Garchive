@@ -623,7 +623,15 @@ function modalBox(html){
 const SB_URL='https://lwlknkypyaaxvvhrxiss.supabase.co',SB_KEY='sb_publishable_UX5mc8dpB0vPegATnUjzuQ_HCctAorZ';
 const sbOn=!/VOTRE/.test(SB_URL)&&!!window.supabase;                 // vrai si la configuration est faite
 const sb=sbOn?window.supabase.createClient(SB_URL,SB_KEY):null;      // client Supabase
-const mail=p=>p.toLowerCase()+'@wiki-membres.app';                   // Supabase exige un e-mail : on le fabrique à partir du pseudo
+// Authentification par pseudo via une fonction Edge Supabase (aucune clé secrète dans le navigateur).
+async function pseudoAuth(action,pseudo,password){
+  const {data,error}=await sb.functions.invoke('pseudo-auth',{body:{action,pseudo,password}});
+  if(error)throw error;
+  if(!data||!data.session)throw new Error(data?.error||'Réponse d’authentification invalide.');
+  const {error:setError}=await sb.auth.setSession(data.session);
+  if(setError)throw setError;
+  return data;
+}
 let snap={},pendingPull=false,rtOn=false,pushing=Promise.resolve(),filePath={};   // snap = état connu du serveur ; filePath = chemin des fichiers sur Supabase
 /* Pages où l'on édite : on n'y remplace pas les données en direct (sinon on écraserait la saisie) */
 const editing=()=>/^#\/(edit\/|special\/(settings|roles|upload|files))|^#\/user\/[^/]+\/edit/.test(location.hash);
@@ -648,17 +656,18 @@ async function authScreen(){
   const submit=async()=>{
     const u=$('#lu').value.trim(),p=$('#lp').value,err=t=>$('#le').textContent=t;
     if(mode==='log'){
-      const r=await sb.auth.signInWithPassword({email:mail(u),password:p});
-      return r.error?err('Pseudo ou mot de passe incorrect.'):gate();
+      try{await pseudoAuth('signin',u,p);return gate()}
+      catch(e){return err('Pseudo ou mot de passe incorrect.')}
     }
     if(!/^[A-Za-z0-9_-]{2,24}$/.test(u))return err('Pseudo : 2 à 24 caractères (lettres, chiffres, _ ou -).');
     if(p.length<6)return err('Mot de passe : 6 caractères minimum.');
     if(p!==$('#lp2').value)return err('Les deux mots de passe sont différents.');
     if(!info.first&&!info.open)return err('Les inscriptions sont fermées.');
-    const r=await sb.auth.signUp({email:mail(u),password:p,options:{data:{pseudo:u}}});   // le serveur crée le profil (trigger SQL)
-    if(r.error)return err(/regist|exist/i.test(r.error.message)?'Ce pseudo est déjà pris.':r.error.message);
-    if(!r.data.session)return err('Compte créé, mais Supabase demande une confirmation par e-mail : désactive « Confirm email » (voir les instructions).');
-    gate();
+    try{await pseudoAuth('signup',u,p);gate()}
+    catch(e){
+      const message=String(e?.message||e);
+      return err(/already|exist|duplicate|registered/i.test(message)?'Ce pseudo est déjà pris.':'Impossible de créer le compte : '+message);
+    }
   };
   draw();
 }
