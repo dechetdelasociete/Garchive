@@ -684,7 +684,48 @@ async function gate(){
   const s=(await sb.auth.getSession()).data.session;
   if(!s){uid=null;chrome();return authScreen()}
   uid=s.user.id;await pull();
-  if(!db.auth.users[uid]){await sb.auth.signOut();uid=null;alert('Ce compte n’existe plus.');return authScreen()}
+  try {
+  await pseudoAuth('signup',u,p);
+
+  const {data:{user},error:userError}=await sb.auth.getUser();
+  if(userError || !user) throw new Error("Compte créé, mais profil introuvable.");
+
+  const check=await sb.from('store')
+    .select('key',{count:'exact',head:true})
+    .eq('kind','user');
+
+  if(check.error) throw check.error;
+
+  const firstUser=check.count===0;
+
+  const profile={
+    id:user.id,
+    pseudo:u,
+    role:firstUser?'admin':'membre',
+    created:Date.now(),
+    last:Date.now(),
+    avatar:'',
+    p:{
+      mood:'',status:'',bio:'',tags:'',fields:'',links:'',
+      col:false,banner:'#3366cc',bg:'#ffffff',txt:'#222222',
+      font:'',fxb:'none',fxa:'none',fxt:'none',
+      dm:true,stats:true
+    }
+  };
+
+  const saved=await sb.from('store').upsert({
+    kind:'user',
+    key:user.id,
+    data:profile
+  });
+
+  if(saved.error) throw saved.error;
+
+  await gate();
+
+} catch(e) {
+  err(e.message || 'Impossible de créer le compte.');
+}
   if(!Object.keys(db.pages).length&&can('edit')){db.pages=fresh().pages}          // tout premier lancement : pages d'exemple
   const u=db.auth.users[uid];u.last=Date.now();prefs.user=u.pseudo;savePrefs();save();
   buildSideCustom();$('#auth').hidden=true;startRealtime();route();
