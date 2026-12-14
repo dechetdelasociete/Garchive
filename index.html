@@ -724,7 +724,7 @@ async function gate(){
   await gate();
 
 } catch(e) {
-  err(e.message || 'Impossible de créer le compte.');
+  catch(e){$('#le').textContent=e.message||'Impossible de créer le compte.'
 }
   if(!Object.keys(db.pages).length&&can('edit')){db.pages=fresh().pages}          // tout premier lancement : pages d'exemple
   const u=db.auth.users[uid];u.last=Date.now();prefs.user=u.pseudo;savePrefs();save();
