@@ -1192,10 +1192,10 @@ function renderGangDock(settings=(db&&db.settings)||{}){const pairs=[['libraryTo
 function openGangModule(kind){if(!me())return denied();musicState.open=false;stopMusicStatsRefresh();$('#musicDrawer').hidden=true;const pub={library:'libraryPublic',games:'gamesPublic',ganghub:'ganghubPublic'}[kind];if(!can('roles')&&!db.settings[pub])return denied();gangModuleKind=kind;$('#musicDrawer').hidden=true;$('#gangModule').hidden=false;drawGangModule();}
 function closeGangModule(){$('#gangModule').hidden=true;gangModuleKind='';}
 function gmHeader(title){return `<div class="gm-head"><h1>${title}</h1><button id="gmClose">✕ Fermer</button></div>`;}
-function drawGangModule(){const box=$('#gangModuleContent'),admin=can('roles');if(!box)return;let items=[],title='';if(gangModuleKind==='library'){items=gmItems('libraryItems');title='▤ Bibliothèque';}else if(gangModuleKind==='games'){items=gmItems('gameItems');title='▣ Jeux';}else{items=gmItems('videoItems');title='▶ GangHub';}
+function drawGangModule(){const box=$('#gangModuleContent'),admin=can('roles');if(!box)return;let items=[],title='';if(gangModuleKind==='library'){items=gmItems('libraryItems');title='▤ Bibliothèque';}else if(gangModuleKind==='games'){items=[{id:'gang_rpg_builtin',title:'Le Casino des Royaumes',file:'jeu-python-integre',builtin:'gang-rpg'},...gmItems('gameItems')];title='▣ Jeux';}else{items=gmItems('videoItems');title='▶ GangHub';}
  let html=gmHeader(title);if(admin)html+=`<p>Contenus administrés par l’équipe. Les fichiers sont stockés dans la bibliothèque du wiki.</p><div class="gm-toolbar"><input id="gmUpload" type="file" ${gangModuleKind==='library'?'accept=".pdf,.txt,.md,.html,.htm,.doc,.docx,.odt,.rtf"':gangModuleKind==='games'?'accept=".js,.html"':'accept="video/*,.mp4,.webm,.ogg,.mov"'} multiple><button id="gmAdd">＋ Importer</button></div>`;
  if(gangModuleKind==='library')html+=`<div class="gm-grid">${items.map((x,i)=>`<button class="gm-card" data-open-doc="${i}">📖<br><b>${esc(x.title||x.file)}</b><br><small>${esc(x.file)}</small></button>`).join('')||'<p>Aucun document pour le moment.</p>'}</div>`;
- if(gangModuleKind==='games')html+=`<div class="gm-grid">${items.map((x,i)=>`<button class="gm-card" data-open-game="${i}">🕹️<br><b>${esc(x.title||x.file)}</b><br><small>${esc(x.file)}</small></button>`).join('')||'<p>Aucun jeu importé.</p>'}</div><div id="gmGameStage"></div>`;
+ if(gangModuleKind==='games')html+=`<div class="gm-grid">${items.map((x,i)=>`<button class="gm-card" data-open-game="${i}">🕹️<br><b>${esc(x.title||x.file)}</b><br><small>${x.builtin?'Python · jeu intégré':esc(x.file)}</small></button>`).join('')||'<p>Aucun jeu importé.</p>'}</div><div id="gmGameStage"></div>`;
  if(gangModuleKind==='ganghub')html+=`<div class="gm-toolbar"><input id="gmVideoSearch" type="search" placeholder="Rechercher une vidéo…"></div><div class="gm-grid">${items.map((x,i)=>`<button class="gm-card" data-open-video="${i}"><div style="aspect-ratio:16/9;background:#080808;border-radius:6px;display:grid;place-items:center;font-size:30px">▶</div><b>${esc(x.title||x.file)}</b><small style="display:block;color:#999">GangHub</small></button>`).join('')||'<p>Aucune vidéo pour le moment.</p>'}</div><div id="gmVideoStage"></div>`;
  box.innerHTML=html;$('#gmClose').onclick=closeGangModule;
  const up=$('#gmAdd');if(up)up.onclick=async()=>{const files=[...($('#gmUpload').files||[])];if(!files.length)return alert('Choisis au moins un fichier.');if(!can('upload'))return denied();const names=await uploadFiles(files);for(let n of names){const type=fileTypes[n]||guessType(n),item={id:rid(),file:n,title:n,type};if(gangModuleKind==='library')gmItems('libraryItems').push(item);else if(gangModuleKind==='games'){if(!/\.(js|html?)$/i.test(n)){alert('Les jeux doivent être des fichiers .js ou .html');continue;}gmItems('gameItems').push(item);}else{if(!type.startsWith('video/')){alert(n+' ne semble pas être une vidéo.');continue;}gmItems('videoItems').push(item);}}save();drawGangModule();};
@@ -1206,7 +1206,111 @@ function drawGangModule(){const box=$('#gangModuleContent'),admin=can('roles');i
 async function openGangDoc(item){if(!item)return;const box=$('#gangModuleContent'),url=fileURLs[item.file];if(!url)return alert('Fichier introuvable.');const ext=item.file.split('.').pop().toLowerCase();let body='';if(ext==='pdf')body=`<iframe class="gm-reader" src="${esc(url)}#toolbar=1"></iframe><p>Le lecteur PDF du navigateur gère l’affichage et la sélection. Les réglages typographiques ci-dessous s’appliquent aux documents texte/HTML, pas au rendu interne du PDF.</p>`;else if(['txt','md','html','htm'].includes(ext)){let text='';try{const r=await fetch(url);text=await r.text();}catch(e){return alert('Impossible de charger le document : '+e.message)}if(ext==='html'||ext==='htm')body=`<iframe class="gm-reader" sandbox="" src="${esc(url)}"></iframe><p>Pour les documents HTML, l’aperçu est isolé.</p>`;else body=`<div class="gm-toolbar"><label>Police <select id="gmFont"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Courier New</option></select></label><label>Taille <input id="gmSize" type="number" min="10" max="48" value="18" style="width:75px"></label><label>Couleur <input id="gmColor" type="color" value="#222222"></label><button id="gmApply">Appliquer à la sélection</button></div><article id="gmDocText" class="gm-text" contenteditable="true" spellcheck="false"></article><p>Tu peux sélectionner un passage puis modifier uniquement ce passage. Les changements sont temporaires à cette session et ne modifient pas le fichier original.</p>`;}
  else body=`<p>Ce format ne peut pas être affiché directement dans la liseuse du navigateur. Tu peux l’ouvrir ou le télécharger depuis le lien ci-dessous.</p><a href="${esc(url)}" target="_blank" rel="noopener">Ouvrir / télécharger ${esc(item.file)}</a>`;
  box.innerHTML=gmHeader('📖 '+esc(item.title||item.file))+`<div class="gm-toolbar"><button id="gmBack">← Bibliothèque</button></div>${body}`;$('#gmClose').onclick=closeGangModule;$('#gmBack').onclick=drawGangModule;const doc=$('#gmDocText');if(doc){doc.textContent=text;$('#gmApply').onclick=()=>{const sel=getSelection();if(!sel||!sel.rangeCount||!doc.contains(sel.anchorNode))return alert('Sélectionne d’abord un passage du texte.');const range=sel.getRangeAt(0),span=document.createElement('span');span.style.fontFamily=$('#gmFont').value;span.style.fontSize=Math.max(10,Math.min(48,+$('#gmSize').value||18))+'px';span.style.color=$('#gmColor').value;try{range.surroundContents(span)}catch(e){document.execCommand('styleWithCSS',false,true);document.execCommand('foreColor',false,$('#gmColor').value);document.execCommand('fontName',false,$('#gmFont').value);document.execCommand('fontSize',false,'4')}};}}
-async function openGangGame(item){if(!item||!fileURLs[item.file])return alert('Fichier de jeu introuvable.');let code='';try{const r=await fetch(fileURLs[item.file]);code=await r.text()}catch(e){return alert('Chargement impossible : '+e.message)}let src;if(item.file.toLowerCase().endsWith('.html'))src=code;else src='<!doctype html><meta charset="utf-8"><style>body{background:#171719;color:white;font:16px Arial}</style><div id="game"></div><script>'+code.replace(/<\/script/gi,'<\\/script')+'<\/script>';const stage=$('#gmGameStage');stage.innerHTML=`<div class="gm-toolbar"><b>${esc(item.title||item.file)}</b><button id="gmGameBack">Fermer le jeu</button></div><iframe class="gm-game" sandbox="allow-scripts" title="Jeu importé"></iframe>`;stage.querySelector('iframe').srcdoc=src;$('#gmGameBack').onclick=()=>stage.innerHTML='';}
+let activeRpgFrame=null;
+function ensureGangRpgBadges(){
+ const defs=[
+  ['gang_rpg_spin','🎲','Premier pari','game_first_spin'],
+  ['gang_rpg_win','🍀','Premier coup gagnant','game_first_win'],
+  ['gang_rpg_quest','🗺️','Aventurier','game_quest'],
+  ['gang_rpg_level3','⚔️','Héros niveau 3','game_level3'],
+  ['gang_rpg_wealth','💰','Trésorier royal','game_wealth'],
+  ['gang_rpg_chests','🧰','Chasseur de trésors','game_chests']
+ ];
+ db.settings.profileBadges=Array.isArray(db.settings.profileBadges)?db.settings.profileBadges:[];
+ let changed=false;
+ for(const [id,icon,name,condition] of defs)if(!db.settings.profileBadges.some(b=>b.id===id)){
+  db.settings.profileBadges.push({id,name,icon,color:'#c69b42',showName:true,mode:'auto',condition,value:'1',description:'Débloqué dans Le Casino des Royaumes'});changed=true;
+ }
+ if(changed)save();
+}
+function acceptGangRpgState(data){
+ if(!data||data.type!=='gang-rpg-state'||!activeRpgFrame||data.sourceTag!=='gang-archive-rpg')return;
+ const u=me();if(!u||!u.p)return;
+ const raw=data.state||{};const prev=u.p.arcadeRpg||{};
+ const num=(k,def=0,max=10000000)=>Math.max(0,Math.min(max,Math.floor(Number(raw[k])||def)));
+ u.p.arcadeRpg={
+  coins:num('coins'),level:Math.max(1,Math.min(100,num('level',1))),xp:num('xp'),
+  wins:Math.max(num('wins'),Number(prev.wins)||0),spins:Math.max(num('spins'),Number(prev.spins)||0),
+  dice_rolls:Math.max(num('dice_rolls'),Number(prev.dice_rolls)||0),chests:Math.max(num('chests'),Number(prev.chests)||0),
+  quests:Math.max(num('quests'),Number(prev.quests)||0),total_earned:Math.max(num('total_earned'),Number(prev.total_earned)||0),
+  best_roll:Math.max(num('best_roll'),Number(prev.best_roll)||0)
+ };
+ ensureGangRpgBadges();refreshAutoBadges(u);save();
+}
+window.addEventListener('message',e=>{if(activeRpgFrame&&e.source===activeRpgFrame.contentWindow&&e.data?.type==='gang-rpg-state')acceptGangRpgState(e.data);});
+function gangRpgDocument(){return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le Casino des Royaumes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#35254f,#11121b 60%);color:#f5edda;font:15px system-ui,Arial;padding:18px}.wrap{max-width:1050px;margin:auto}.hero{padding:22px;border:1px solid #80633b;border-radius:16px;background:linear-gradient(120deg,#30213d,#171923);box-shadow:0 12px 35px #0006}.eyebrow{color:#e6c27a;letter-spacing:2px;font-size:11px;font-weight:800}.hero h1{font: bold clamp(26px,5vw,42px) Georgia,serif;margin:5px 0}.muted{color:#bcb4c8}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.stat,.panel{background:#1b1b29;border:1px solid #494054;border-radius:12px;padding:13px}.stat b{display:block;font-size:22px;color:#f1ce83}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tabs button,.action{border:1px solid #8e7045;background:#3a2a3e;color:#ffe8b0;border-radius:9px;padding:10px 14px;cursor:pointer;font-weight:700}.tabs button.active,.action.primary{background:#9a6a2d;color:#fff}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}.panel h2{margin:0 0 8px;font: bold 23px Georgia,serif;color:#f1ce83}.big{font-size:38px;text-align:center;padding:18px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0}.row input{width:100px;padding:9px;background:#11121b;border:1px solid #61536a;border-radius:8px;color:white}.result{min-height:54px;padding:12px;background:#10111a;border-radius:9px;margin:10px 0;color:#e9d8b5}.symbols{font-size:40px;text-align:center;letter-spacing:9px;padding:12px}.action:disabled{opacity:.4;cursor:not-allowed}.log{max-height:160px;overflow:auto;font-size:13px;color:#c7bfd0}.badge{display:inline-block;border:1px solid #9a7a48;border-radius:30px;padding:5px 9px;margin:4px;color:#f4d899}.footer{margin-top:14px;font-size:12px;color:#a9a0b4;text-align:center}.quest{padding:10px;border:1px solid #51445a;border-radius:9px;margin:8px 0}.hidden{display:none!important}@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}body{padding:10px}}
+</style></head><body><div class="wrap">
+<header class="hero"><div class="eyebrow">GANG ARCHIVE • AVENTURE PYTHON</div><h1>♛ Le Casino des Royaumes</h1><p class="muted">Explore les tavernes, défie la chance et deviens une légende. Les pièces sont fictives et n'ont aucune valeur réelle.</p></header>
+<section class="stats"><div class="stat">🪙 Pièces<b id="coins">100</b></div><div class="stat">⭐ Niveau<b id="level">1</b></div><div class="stat">✨ Expérience<b id="xp">0</b></div><div class="stat">🏆 Victoires<b id="wins">0</b></div></section>
+<nav class="tabs"><button class="active" data-tab="dice">🎲 Dés</button><button data-tab="slots">🎰 Machine</button><button data-tab="chest">🧰 Coffres</button><button data-tab="quest">🗺️ Quêtes</button></nav>
+<div class="grid"><main>
+<section class="panel" id="tab-dice"><h2>La table des dés</h2><p class="muted">Choisis une mise en pièces fictives. Fais 5 ou 6 pour gagner le double de ta mise.</p><div class="big" id="diceFace">⚄</div><div class="row"><label>Mise <input id="diceBet" type="number" min="5" max="50" step="5" value="10"></label><button class="action primary" id="roll">Lancer les dés</button></div><div class="result" id="diceResult">La table t'attend…</div></section>
+<section class="panel hidden" id="tab-slots"><h2>La machine du dragon</h2><p class="muted">Aligne les symboles pour gagner des pièces fictives : trois identiques rapportent 8 fois la mise, deux identiques 2 fois.</p><div class="symbols" id="reels">🐉 • 💎 • 👑</div><div class="row"><label>Mise <input id="slotBet" type="number" min="5" max="50" step="5" value="10"></label><button class="action primary" id="spin">Lancer</button></div><div class="result" id="slotResult">La machine est au repos.</div></section>
+<section class="panel hidden" id="tab-chest"><h2>Le coffre du destin</h2><p class="muted">Dépense 20 pièces fictives pour ouvrir un coffre. Les récompenses restent dans le jeu.</p><div class="big" id="chestFace">🧰</div><button class="action primary" id="openChest">Ouvrir un coffre · 20 🪙</button><div class="result" id="chestResult">Un coffre mystérieux t'attend.</div></section>
+<section class="panel hidden" id="tab-quest"><h2>Quêtes du royaume</h2><div class="quest"><b>🛡️ Escorte du marchand</b><p class="muted">Une mission sans mise : gagne 25 pièces et 30 XP.</p><button class="action primary" id="quest1">Accepter la quête</button></div><div class="quest"><b>🐲 Le dragon des ruines</b><p class="muted">Une mission difficile : gagne 60 pièces et 75 XP.</p><button class="action" id="quest2">Combattre le dragon</button></div><div class="result" id="questResult">Choisis une aventure.</div></section>
+</main><aside class="panel"><h2>📜 Journal</h2><div class="log" id="log">Bienvenue, aventurier !</div><h2 style="margin-top:18px">🏅 Exploits</h2><div id="achievements"><span class="badge">Explorateur</span></div><p class="muted" style="font-size:12px">Les badges Gang Archive se débloquent automatiquement selon tes exploits.</p></aside></div>
+<div class="footer">Jeu de hasard fictif • Aucun argent réel • Aucun achat ou retrait • Python exécuté dans le navigateur grâce à Pyodide.</div></div>
+<script>
+const PY_CODE=String.raw\`import json, random
+state={'coins':100,'level':1,'xp':0,'wins':0,'spins':0,'dice_rolls':0,'chests':0,'quests':0,'total_earned':0,'best_roll':0}
+def load_state(raw):
+ global state
+ try:
+  incoming=json.loads(raw)
+  for k in state:
+   if k in incoming: state[k]=max(0,int(incoming[k]))
+  state['level']=max(1,state['level'])
+ except Exception: pass
+ return json.dumps(state)
+def add_xp(amount):
+ state['xp']+=amount
+ while state['xp']>=state['level']*100 and state['level']<100:
+  state['xp']-=state['level']*100; state['level']+=1
+ return state['level']
+def gain(amount):
+ amount=max(0,int(amount)); state['coins']=min(10000000,state['coins']+amount); state['total_earned']+=amount
+ return amount
+def act(action, bet=10):
+ msg=''; reward=0
+ if action in ('dice','slots'):
+  bet=max(5,min(50,int(bet)))
+  if state['coins']<bet: return json.dumps({'state':state,'message':'Tu ne possèdes pas assez de pièces. Termine une quête pour en gagner.'})
+  state['coins']-=bet
+  if action=='dice':
+   state['dice_rolls']+=1; roll=random.randint(1,6); state['best_roll']=max(state['best_roll'],roll)
+   if roll>=5: reward=bet*2; gain(reward); state['wins']+=1; add_xp(12); msg=f'🎉 Tu as obtenu {roll} ! Gain net : {bet} pièces.'
+   else: add_xp(3); msg=f'Le dé affiche {roll}. Tu perds {bet} pièces, mais tu gagnes 3 XP.'
+  else:
+   state['spins']+=1; symbols=['🐉','💎','👑','🍀','⚔️']; a=[random.choice(symbols) for _ in range(3)]
+   if a[0]==a[1]==a[2]: reward=bet*8; state['wins']+=1; add_xp(25); gain(reward); msg=f'Jackpot ! Trois symboles identiques : +{reward} pièces.'
+   elif len(set(a))==2: reward=bet*2; state['wins']+=1; add_xp(10); gain(reward); msg=f'Belle combinaison ! Deux symboles identiques : +{reward} pièces.'
+   else: add_xp(2); msg=f'Pas de combinaison cette fois. Tu gagnes 2 XP.'
+  return json.dumps({'state':state,'message':msg,'roll':roll if action=='dice' else None,'symbols':a if action=='slots' else None})
+ if action=='chest':
+  cost=20
+  if state['coins']<cost:return json.dumps({'state':state,'message':'Il te manque des pièces. Les quêtes sont gratuites !'})
+  state['coins']-=cost;state['chests']+=1; prize=random.choice([0,5,10,20,35,60]);gain(prize);add_xp(8)
+  msg=f'Le coffre contient {prize} pièces et 8 XP.' if prize else 'Le coffre était vide… Tu gagnes tout de même 8 XP.'
+ if action in ('quest1','quest2'):
+  if action=='quest1': reward=25; xp=30;msg='Mission réussie ! Le marchand est sain et sauf.'
+  else: reward=60; xp=75;msg='Le dragon est vaincu ! Le royaume te remercie.'
+  gain(reward);add_xp(xp);state['quests']+=1;state['wins']+=1
+ if action not in ('dice','slots','chest','quest1','quest2'):msg='Action inconnue.'
+ return json.dumps({'state':state,'message':msg,'reward':reward})\`;
+let py=null,ready=false,pendingState=null,history=[];
+function sendState(s){parent.postMessage({type:'gang-rpg-state',sourceTag:'gang-archive-rpg',state:s},'*')}
+function log(t){const el=document.getElementById('log');history.unshift(t);el.innerHTML=history.slice(0,8).map(x=>'<div>• '+x+'</div>').join('')}
+function draw(s){document.getElementById('coins').textContent=s.coins;document.getElementById('level').textContent=s.level;document.getElementById('xp').textContent=s.xp;document.getElementById('wins').textContent=s.wins;const a=[];if(s.spins>0)a.push('🎰 Premier pari');if(s.wins>0)a.push('🍀 Première victoire');if(s.quests>0)a.push('🗺️ Aventurier');if(s.level>=3)a.push('⚔️ Héros niveau 3');if(s.total_earned>=1000)a.push('💰 Trésorier royal');if(s.chests>=10)a.push('🧰 Chasseur de trésors');document.getElementById('achievements').innerHTML=a.length?a.map(x=>'<span class="badge">'+x+'</span>').join(''):'<span class="muted">Aucun exploit pour le moment.</span>'}
+async function action(a,bet=10){if(!ready)return;const raw=await py.globals.get('act')(a,bet);const out=JSON.parse(raw);draw(out.state);log(out.message);if(a==='dice'){document.getElementById('diceFace').textContent=out.roll?'⚀⚁⚂⚃⚄⚅'[out.roll-1]:'⚄';document.getElementById('diceResult').textContent=out.message}if(a==='slots'){document.getElementById('reels').textContent=(out.symbols||[]).join('　');document.getElementById('slotResult').textContent=out.message}if(a==='chest'){document.getElementById('chestFace').textContent='📦';document.getElementById('chestResult').textContent=out.message}if(a.startsWith('quest'))document.getElementById('questResult').textContent=out.message;sendState(out.state)}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['dice','slots','chest','quest'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hidden',x!==b.dataset.tab))});
+document.getElementById('roll').onclick=()=>action('dice',document.getElementById('diceBet').value);document.getElementById('spin').onclick=()=>action('slots',document.getElementById('slotBet').value);document.getElementById('openChest').onclick=()=>action('chest');document.getElementById('quest1').onclick=()=>action('quest1');document.getElementById('quest2').onclick=()=>action('quest2');
+window.addEventListener('message',async e=>{if(e.data?.type==='gang-rpg-init'){pendingState=e.data.state||null;if(ready){const raw=await py.globals.get('load_state')(JSON.stringify(pendingState||{}));draw(JSON.parse(raw))}}});
+async function boot(){try{const cdn=document.createElement('script');cdn.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';cdn.onload=async()=>{try{py=await loadPyodide();await py.runPythonAsync(PY_CODE);ready=true;if(pendingState){const raw=await py.globals.get('load_state')(JSON.stringify(pendingState));draw(JSON.parse(raw))}else{const raw=await py.globals.get('load_state')('{}');draw(JSON.parse(raw))}document.querySelectorAll('button').forEach(b=>b.disabled=false);log('Le moteur Python est prêt. Bonne aventure !')}catch(err){document.getElementById('log').textContent='Erreur du moteur Python : '+err.message}};cdn.onerror=()=>{document.getElementById('log').textContent='Impossible de charger Pyodide. Vérifie ta connexion internet.'};document.querySelectorAll('button').forEach(b=>b.disabled=true);document.head.appendChild(cdn)}catch(err){document.getElementById('log').textContent=err.message}}
+boot();
+<\/script></body></html>`}
+async function openGangGame(item){if(item?.builtin==='gang-rpg'){ensureGangRpgBadges();const stage=$('#gmGameStage');stage.innerHTML=`<div class="gm-toolbar"><b>♛ Le Casino des Royaumes · RPG Python</b><button id="gmGameBack">Fermer le jeu</button></div><iframe class="gm-game" sandbox="allow-scripts" title="Le Casino des Royaumes"></iframe>`;activeRpgFrame=stage.querySelector('iframe');activeRpgFrame.addEventListener('load',()=>{const state=me()?.p?.arcadeRpg||{coins:100,level:1,xp:0,wins:0,spins:0,dice_rolls:0,chests:0,quests:0,total_earned:0,best_roll:0};activeRpgFrame.contentWindow.postMessage({type:'gang-rpg-init',state},'*')},{once:true});activeRpgFrame.srcdoc=gangRpgDocument();$('#gmGameBack').onclick=()=>{activeRpgFrame=null;stage.innerHTML=''};return;}if(!item||!fileURLs[item.file])return alert('Fichier de jeu introuvable.');let code='';try{const r=await fetch(fileURLs[item.file]);code=await r.text()}catch(e){return alert('Chargement impossible : '+e.message)}let src;if(item.file.toLowerCase().endsWith('.html'))src=code;else src='<!doctype html><meta charset="utf-8"><style>body{background:#171719;color:white;font:16px Arial}</style><div id="game"></div><script>'+code.replace(/<\/script/gi,'<\\/script')+'<\/script>';const stage=$('#gmGameStage');stage.innerHTML=`<div class="gm-toolbar"><b>${esc(item.title||item.file)}</b><button id="gmGameBack">Fermer le jeu</button></div><iframe class="gm-game" sandbox="allow-scripts" title="Jeu importé"></iframe>`;stage.querySelector('iframe').srcdoc=src;$('#gmGameBack').onclick=()=>stage.innerHTML='';}
 function openGangVideo(item){if(!item||!fileURLs[item.file])return alert('Vidéo introuvable.');const stage=$('#gmVideoStage');stage.innerHTML=`<div class="gm-toolbar"><b>${esc(item.title||item.file)}</b><button id="gmVideoBack">Fermer</button></div><video controls playsinline style="width:100%;max-height:72vh;background:#000;border-radius:8px" src="${esc(fileURLs[item.file])}"></video>`;$('#gmVideoBack').onclick=()=>stage.innerHTML='';}
 
 function initMusicPlayer(){
@@ -1232,6 +1336,13 @@ function badgeProgress(u,b){
   if(cond==='profile_bio')return (p.bio||'').trim().length>=val;
   if(cond==='tags')return (p.tags||'').split(',').filter(x=>x.trim()).length>=val;
   if(cond==='role')return u.role===String(b.value);
+  const game=p.arcadeRpg||{};
+  if(cond==='game_first_spin')return (game.spins||0)>=1;
+  if(cond==='game_first_win')return (game.wins||0)>=1;
+  if(cond==='game_quest')return (game.quests||0)>=1;
+  if(cond==='game_level3')return (game.level||1)>=3;
+  if(cond==='game_wealth')return (game.total_earned||0)>=1000;
+  if(cond==='game_chests')return (game.chests||0)>=10;
   return false;
 }
 function refreshAutoBadges(u){if(!u||!u.p)return;u.p.badgesOwned=u.p.badgesOwned||[];let changed=false;for(const b of db.settings.profileBadges||[]){if(b.mode==='auto'&&badgeProgress(u,b)&&!u.p.badgesOwned.includes(b.id)){u.p.badgesOwned.push(b.id);changed=true}}if(changed)save()}
