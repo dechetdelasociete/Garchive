@@ -2238,7 +2238,7 @@ function settingsPage(){
 
   <fieldset><legend>Zone dangereuse</legend><p class="muted">Remet le wiki à zéro (pages et fichiers supprimés sur cet appareil). Fais une sauvegarde avant !</p>
     <button class="dng" id="rst">Réinitialiser le wiki</button></fieldset>`);
-  function FONTS_L(){return Object.assign({system:'Système (moderne)',serif:'Serif (Georgia)',mono:'Machine à écrire',comic:'Comic',impact:'Impact',verdana:'Verdana',trebuchet:'Trebuchet'},Object.fromEntries((cfg.customFonts||[]).map(f=>[f.id,f.name+' (importée)'])))}
+  function FONTS_L(){return Object.assign({system:'Système (moderne)',serif:'Serif (Georgia)',mono:'Machine à écrire',comic:'Comic',impact:'Impact',verdana:'Verdana',trebuchet:'Trebuchet'},Object.fromEntries((cfg.customFonts||[]).map(f=>[f.id,f.name])))}
   const els=[...document.querySelectorAll('#main [data-k]')];
   const setVals=()=>els.forEach(e=>{const v=cfg[e.dataset.k];if(e.type==='checkbox')e.checked=!!v;else e.value=v})
   const collect=()=>{const s=Object.assign({},cfg);els.forEach(e=>{const k=e.dataset.k;s[k]=e.type==='checkbox'?e.checked:(e.type==='number'||e.type==='range')?(Number(e.value)||0):e.value});return s};
