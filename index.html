@@ -17,7 +17,8 @@ a.new{color:#d33}a.ext::after{content:" ↗";font-size:.8em}
 #bgdim{position:fixed;inset:0;z-index:-1;pointer-events:none}
 #notice{padding:.5rem 1rem;text-align:center}
 /* En-tête : logo, nom du wiki, recherche */
-#top{display:flex;align-items:center;gap:1rem;padding:.6rem 1rem;background:var(--hdr);border-bottom:1px solid var(--border);background-size:cover;background-position:center;flex-wrap:wrap}
+/* Bandeau supérieur du wiki : le dock utilise l'espace réservé au-dessus du logo et du titre. */
+#top{position:relative;display:flex;align-items:center;gap:1rem;padding:78px 1rem .6rem;background:var(--hdr);border-bottom:1px solid var(--border);background-size:cover;background-position:center;flex-wrap:wrap}
 #logo{width:56px;height:56px;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;overflow:hidden;flex:none}
 #logo.round{border-radius:50%}#logo.square{border-radius:var(--r)}#logo.none{background:none;border-radius:0}
 #logo img{width:100%;height:100%;object-fit:cover}#logo.none img{object-fit:contain}
@@ -278,7 +279,9 @@ body.aesthetic-retro #siteStats{border:2px ridge #8e7656;border-radius:0;backgro
 .mp-cover{width:48px;height:48px;flex:none;border-radius:6px;display:grid;place-items:center;background:#29292d;overflow:hidden;font-size:1.5rem}.mp-cover img{width:100%;height:100%;object-fit:cover}.mp-info{min-width:0;flex:1}.mp-info b,.mp-info small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mp-info small{opacity:.7;font-size:.78rem}.mp-times{display:flex;align-items:center;gap:.4rem;font-size:.72rem;opacity:.8}.mp-times input{min-width:40px;flex:1;height:14px}.mp-controls{display:flex;align-items:center;gap:.25rem}.mp-controls button{padding:.35rem .55rem;white-space:nowrap}.mp-volume{display:flex;align-items:center;gap:.3rem;width:100px}.mp-volume input{width:100%;min-width:0}#musicPlayer audio{display:none}
 @media(max-width:760px){#musicDrawerContent{grid-template-columns:1fr}.music-sidebar{position:relative;height:auto;padding:10px}.music-brand{font-size:21px;padding:6px;margin:0}.music-side-label{display:none}.music-side-item{display:inline-block;width:auto;padding:8px 10px}.music-main{padding:22px 14px}.music-toolbar{grid-template-columns:1fr}.music-detail{grid-template-columns:1fr;gap:18px}.music-detail-art{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center}.music-detail-art>img,.music-detail-cover{grid-row:span 2;width:110px}.music-detail-art h1{font-size:27px;margin:0}.music-detail-art p{margin:0}.music-mainhead h1{font-size:28px}}
 @media(max-width:620px){#musicPlayer{gap:.35rem;padding:.45rem}.mp-cover{width:38px;height:38px}.mp-volume{width:55px}.mp-controls button{padding:.3rem}.mp-times{gap:.2rem;font-size:.65rem}#mpStop{padding:.3rem .45rem}}
-#gangDock{position:fixed;right:14px;bottom:112px;top:auto;left:auto;z-index:970;display:flex;flex-direction:row;gap:9px;width:auto;max-width:calc(100vw - 28px);align-items:flex-end}#gangDock button{position:relative;display:block;flex:0 0 94px;width:94px;min-width:94px;max-width:94px;height:94px;box-sizing:border-box;aspect-ratio:1;padding:0;overflow:hidden;border:1px solid #444;border-radius:10px;background:#171719;color:#fff;box-shadow:3px 4px 14px #0005;font-weight:700;cursor:pointer;text-align:center}#gangDock button:hover{border-color:#aaa;transform:translateY(-2px)}#gangDock button[hidden]{display:none!important}#gangDock .dock-img{display:block;width:100%;height:100%;object-fit:cover}#gangDock .dock-img:not([src]),#gangDock .dock-img[src='']{display:none}#gangDock .dock-label{position:absolute;left:0;right:0;bottom:0;display:block;box-sizing:border-box;width:100%;max-width:100%;padding:5px 2px;background:linear-gradient(transparent,rgba(0,0,0,.88));color:#fff;font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;text-shadow:0 1px 3px #000;pointer-events:none}#musicToggle{position:static!important;font-size:15px!important}#gangModule{position:fixed;inset:0;z-index:960;background:#09090b;color:#f5f5f5;overflow:auto;padding:28px;box-sizing:border-box;font-family:Arial,sans-serif}#gangModule[hidden]{display:none!important}#gangModuleContent{max-width:1180px;margin:auto}#gangModule h1{font:700 32px Georgia,serif}#gangModule .gm-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #333;padding-bottom:15px}#gangModule button,#gangModule select,#gangModule input{background:#202024;color:#fff;border:1px solid #555;border-radius:7px;padding:9px}#gangModule .gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:20px}#gangModule .gm-card{background:#151518;border:1px solid #333;border-radius:9px;padding:14px;color:#eee;text-align:left;min-width:0}#gangModule iframe.gm-reader{width:100%;height:72vh;border:1px solid #444;background:white;border-radius:8px}#gangModule .gm-text{white-space:pre-wrap;background:#f7f7f7;color:#222;padding:22px;min-height:60vh;border-radius:8px;line-height:1.6;overflow:auto}#gangModule .gm-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}#gangModule .gm-game{width:100%;height:75vh;background:#fff;border:0;border-radius:8px}
+/* Raccourcis Musique / Bibliothèque / GangHub : centrés dans la zone haute du bandeau.
+   Pour les déplacer, modifier top ; pour changer leur taille, modifier -- les dimensions width/height ci-dessous. */
+#gangDock{position:fixed;top:8px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);z-index:970;display:flex;flex-direction:row;gap:9px;width:max-content;max-width:calc(100% - 24px);align-items:center;justify-content:center}#gangDock button{position:relative;display:block;flex:0 0 58px;width:58px;min-width:58px;max-width:58px;height:58px;box-sizing:border-box;aspect-ratio:1;padding:0;overflow:hidden;border:1px solid #444;border-radius:10px;background:#171719;color:#fff;box-shadow:3px 4px 14px #0005;font-weight:700;cursor:pointer;text-align:center}#gangDock button:hover{border-color:#aaa;transform:translateY(-2px)}#gangDock button[hidden]{display:none!important}#gangDock .dock-img{display:block;width:100%;height:100%;object-fit:cover}#gangDock .dock-img:not([src]),#gangDock .dock-img[src='']{display:none}#gangDock .dock-label{position:absolute;left:0;right:0;bottom:0;display:block;box-sizing:border-box;width:100%;max-width:100%;padding:5px 2px;background:linear-gradient(transparent,rgba(0,0,0,.88));color:#fff;font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;text-shadow:0 1px 3px #000;pointer-events:none}#musicToggle{position:static!important;font-size:15px!important}#gangModule{position:fixed;inset:0;z-index:960;background:#09090b;color:#f5f5f5;overflow:auto;padding:28px;box-sizing:border-box;font-family:Arial,sans-serif}#gangModule[hidden]{display:none!important}#gangModuleContent{max-width:1180px;margin:auto}#gangModule h1{font:700 32px Georgia,serif}#gangModule .gm-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #333;padding-bottom:15px}#gangModule button,#gangModule select,#gangModule input{background:#202024;color:#fff;border:1px solid #555;border-radius:7px;padding:9px}#gangModule .gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:20px}#gangModule .gm-card{background:#151518;border:1px solid #333;border-radius:9px;padding:14px;color:#eee;text-align:left;min-width:0}#gangModule iframe.gm-reader{width:100%;height:72vh;border:1px solid #444;background:white;border-radius:8px}#gangModule .gm-text{white-space:pre-wrap;background:#f7f7f7;color:#222;padding:22px;min-height:60vh;border-radius:8px;line-height:1.6;overflow:auto}#gangModule .gm-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}#gangModule .gm-game{width:100%;height:75vh;background:#fff;border:0;border-radius:8px}
 #gangModule .gh-shell{background:var(--gh-bg);color:var(--gh-text);padding:16px;border-radius:14px;min-height:75vh}
 #gangModule .gh-shell .gm-head{border-color:#ffffff22}
 #gangModule .gh-shell .gm-head h1{font-size:clamp(23px,3vw,34px);margin:8px 0}
@@ -313,7 +316,8 @@ body.aesthetic-retro #siteStats{border:2px ridge #8e7656;border-radius:0;backgro
 #gangModule .gh-channel-banner img{width:100%;max-height:170px;object-fit:cover;border-radius:9px}
 #gangModule .gh-detail{margin:18px 0}
 @media(max-width:760px){#gangModule .gh-shell{padding:9px}#gangModule .gh-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#gangModule .gh-player iframe{height:48vh}#gangModule .gh-row{flex-wrap:wrap}#gangModule .gh-row>button:first-child{min-width:100%}}
-@media(max-width:760px){#gangDock{right:8px;bottom:92px;left:auto;top:auto;width:auto;gap:6px}#gangDock button{flex:0 0 64px;width:64px;min-width:64px;max-width:64px;height:64px;font-size:10px}#gangDock .dock-label{font-size:10px}#gangModule{padding:14px}}
+/* Sur mobile, les trois raccourcis restent au milieu du bandeau et deviennent plus compacts. */
+@media(max-width:760px){#top{padding-top:64px}#gangDock{top:6px;gap:6px;max-width:calc(100% - 16px)}#gangDock button{flex:0 0 46px;width:46px;min-width:46px;max-width:46px;height:46px;font-size:9px;border-radius:8px}#gangDock .dock-label{font-size:8px;padding:3px 1px}#gangModule{padding:14px}}
 @media(max-width:390px){.mp-volume{display:none}.mp-info b{font-size:.82rem}}
 </style>
 
@@ -372,14 +376,20 @@ body.aesthetic-retro #siteStats{border:2px ridge #8e7656;border-radius:0;backgro
 <script id="embedded" type="application/json"></script>
 <script>
 const $=s=>document.querySelector(s);
+/* OUTILS GÉNÉRAUX — échappement HTML et petits helpers réutilisés partout.
+   Pour changer les règles de sécurité d'affichage, modifier ces fonctions avec prudence. */
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const unesc=s=>String(s).replace(/&quot;/g,'"').replace(/&gt;/g,'>').replace(/&lt;/g,'<').replace(/&amp;/g,'&');
 
+/* PRÉFÉRENCES LOCALES — options propres au navigateur (ex. session et préférences d'affichage).
+   Modifier ici uniquement les réglages qui ne doivent pas être partagés entre les membres. */
 /* ---------- Préférences locales de l’appareil ---------- */
 let prefs={dark:false,user:'',optimg:true};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem('wiki_prefs_v1')||'{}'))}catch(e){}
 const savePrefs=()=>{try{localStorage.setItem('wiki_prefs_v1',JSON.stringify(prefs))}catch(e){}};
 
+/* CONFIGURATION PAR DÉFAUT — valeurs initiales du wiki et thèmes.
+   Pour changer l'apparence initiale, ajuster DEF, FONTS ou PRESETS ci-dessous. */
 /* ---------- Réglages par défaut ---------- */
 const DEF={name:'Mon Wiki',tagline:'Le wiki de notre communauté',c:'#3366cc',bg:'#f6f6f6',panel:'#ffffff',text:'#202122',header:'#ffffff',border:'#a2a9b1',panelOpacity:1,
   bgImage:'',bgMode:'cover',bgFixed:true,bgDim:0,headerImage:'',logoFile:'',logo:'',logoShape:'round',
@@ -398,6 +408,8 @@ const PRESETS={
   'Océan':{c:'#0a7ea4',bg:'#e6f4f8',panel:'#ffffff',text:'#10303b',header:'#d3ecf3',border:'#8cc3d4'}
 };
 
+/* STOCKAGE SUPABASE — chargement, sauvegarde et synchronisation des données et fichiers.
+   Les tables, le bucket et les règles d'accès se règlent aussi dans le projet Supabase. */
 /* ---------- Stockage distant Supabase ---------- */
 // Les données du wiki vivent dans la table Supabase « store ».
 // Les fichiers binaires vivent dans Supabase Storage (bucket « files »).
@@ -637,6 +649,8 @@ async function deleteFile(n){
 const fmtSize=b=>b<=0?'0 o':b>=1048576?(b/1048576).toFixed(1)+' Mo':Math.max(1,Math.round(b/1024))+' Ko';
 function pickFiles(accept,multi){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept;i.multiple=!!multi;let done=false;const finish=v=>{if(done)return;done=true;res(v);i.remove()};i.onchange=()=>finish([...i.files]);i.addEventListener('cancel',()=>finish([]),{once:true});document.body.appendChild(i);i.click()})}
 
+/* CONTENU INITIAL — page d'aide, accueil et structure créée pour un wiki neuf.
+   Modifier HELP() pour changer le texte d'aide proposé aux nouveaux wikis. */
 /* ---------- Contenu par défaut ---------- */
 // Texte de la page d'aide "Aide:Syntaxe" créée par défaut
 function HELP(){return `== Titres ==
@@ -826,6 +840,8 @@ function modalBox(html){
   document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});return ov;
 }
 
+/* AUTHENTIFICATION — inscription, connexion, profils, rôles et permissions.
+   Pour ajouter une permission, regarder PERMS puis la fonction can(). */
 /* ---------- Connexion à Supabase + comptes (Supabase Auth) ---------- */
 /* ⚠ À REMPLIR : Supabase → Project Settings → API (l'URL et la clé « anon public » ; cette clé est faite pour être publique) */
 const SB_URL='https://lwlknkypyaaxvvhrxiss.supabase.co',SB_KEY='sb_publishable_UX5mc8dpB0vPegATnUjzuQ_HCctAorZ';
@@ -1128,6 +1144,8 @@ function chrome(){
   renderMusicUI();
 }
 
+/* MODULE MUSIQUE — albums, pistes, lecteur, statistiques et favoris.
+   Les éléments visuels du lecteur sont définis dans le CSS music-* ; les actions sont gérées ici. */
 /* ---------- Bibliothèque musicale persistante ---------- */
 const musicState={open:false,albumId:null,trackIndex:0,started:false,section:'albums'};
 const musicStats={items:{},likes:[],myPlays:[],loaded:false,busy:false};
@@ -1233,6 +1251,8 @@ function closeMusicDrawer(){musicState.open=false;musicState.albumId=null;stopMu
 function playMusic(albumId,index){if(!musicAllowed())return denied();const a=musicAlbum(albumId),t=a?.tracks?.[index];if(!a||!t||!fileURLs[t.file])return alert('Le fichier audio est introuvable dans la bibliothèque du wiki.');musicState.albumId=albumId;musicState.trackIndex=index;musicState.started=true;const au=$('#musicAudio');au.src=fileURLs[t.file];au.volume=Number($('#mpVolume')?.value||.8);au.play().then(()=>{recordMusicPlay(albumId,t.id);renderMusicUI();drawMusicDrawer()}).catch(e=>{musicState.started=false;renderMusicUI();alert('Lecture impossible : '+e.message)});renderMusicUI()}
 function nextMusic(step=1){const a=musicAlbum(musicState.albumId);if(!a||!a.tracks?.length)return;const i=musicState.trackIndex+step;if(i<0||i>=a.tracks.length){stopMusic();return}playMusic(a.id,i)}
 function stopMusic(){musicState.started=false;const au=$('#musicAudio');au.pause();au.removeAttribute('src');au.load();$('#musicPlayer').hidden=true;$('#mpPlay').textContent='▶';musicState.albumId=null;musicState.trackIndex=0;renderMusicUI()}
+// MODULES COMMUNAUTAIRES — Bibliothèque, Jeux et GangHub.
+// Pour modifier l'affichage, voir les styles #gangModule / .gh-* ; pour les actions, les fonctions draw* ci-dessous.
 // Modules documentaires, jeux isolés et vidéos GangHub
 let gangModuleKind='';
 const gmItems=k=>db.settings[k]||(db.settings[k]=[]);
@@ -1949,6 +1969,8 @@ function screamer(){
 $('#scr').onclick=screamer;
 $('#dk').onclick=()=>{prefs.dark=!prefs.dark;savePrefs();applySettings()};
 
+/* BIBLIOTHÈQUE DE FICHIERS — import, sélection, aperçu, suppression et recadrage des médias.
+   Les réglages du recadrage sont dans chooseImageName() et les styles .crop-* plus haut. */
 /* ---------- Bibliothèque de fichiers ---------- */
 // Miniature d'un fichier pour la bibliothèque
 function thumb(n){
@@ -1978,7 +2000,9 @@ function openLibrary(filter,cb){
     const ns=await uploadFiles(fs);if(ns[0]){ov.remove();cb(ns[0])}
   };
 }
-// Sélecteur d'image commun : réutiliser un fichier de la bibliothèque ou en importer un.
+// SÉLECTEUR / RECADRAGE D'IMAGE — permet de choisir une image, de prévisualiser son cadrage
+// et de remplacer le fichier sélectionné lors de l'enregistrement, sans créer de doublon.
+// Pour modifier les formats proposés ou les contrôles de zoom, voir le HTML de la fenêtre et cropRatio/cropZoom.
 function chooseImageName(){return new Promise(resolve=>openLibrary('image',async name=>{if(!name)return resolve('');try{resolve(await cropImageToLibrary(name))}catch(e){console.error(e);alert('Impossible de recadrer cette image : '+e.message);resolve('')}}))}
 async function cropImageToLibrary(name){
   const file=await imageNameAsFile(name),bmp=await createImageBitmap(file);
