@@ -359,10 +359,10 @@ body.aesthetic-retro #siteStats{border:2px ridge #8e7656;border-radius:0;backgro
   <aside id="members"></aside>
 </div>
 <div id="footer"></div>
-<aside id="siteStats" aria-label="Statistiques du wiki"><div class="sst-head"><b>Tableau de bord</b><button type="button" id="sstToggle" aria-label="Réduire">−</button></div><div id="sstBody"></div></aside>
+<aside id="siteStats" aria-label="Statistiques du wiki"><div class="sst-head"><b>📊 Tableau de bord</b><button type="button" id="sstToggle" aria-label="Réduire">−</button></div><div id="sstBody"></div></aside>
 <button id="scr" hidden></button>
 <div id="scrOv" hidden></div>
-<div id="gangDock"><button id="musicToggle" type="button" title="Ouvrir la musique" hidden><img class="dock-img" alt=""><span class="dock-label">Musique</span></button><button id="libraryToggle" type="button" hidden><img class="dock-img" alt=""><span class="dock-label">▤ Bibliothèque</span></button><button id="ganghubToggle" type="button" hidden><img class="dock-img" alt=""><span class="dock-label">▶ GangHub</span></button></div>
+<div id="gangDock"><button id="musicToggle" type="button" title="Ouvrir la musique" hidden><img class="dock-img" alt=""><span class="dock-label">♫ Musique</span></button><button id="libraryToggle" type="button" hidden><img class="dock-img" alt=""><span class="dock-label">▤ Bibliothèque</span></button><button id="ganghubToggle" type="button" hidden><img class="dock-img" alt=""><span class="dock-label">▶ GangHub</span></button></div>
 <aside id="musicDrawer" hidden><div id="musicDrawerContent"></div></aside><aside id="gangModule" hidden><div id="gangModuleContent"></div></aside>
 <section id="musicPlayer" hidden aria-label="Lecteur audio">
   <div class="mp-cover" id="mpCover">♫</div>
@@ -1710,7 +1710,11 @@ function callTemplate(inner,depth){
     const requestedFont=g('police','font'),imported=(db.settings.customFonts||[]).find(f=>f.id===requestedFont);
     const allowed=['Arial','Georgia','Verdana','Courier New','Tahoma','Trebuchet MS','Impact','Comic Sans MS','Consolas'];
     const font=imported?fontFamily(imported.id,db.settings.customFonts):(allowed.includes(requestedFont)?requestedFont:'');
-    const bgStyle=bgUrl?`background-image:linear-gradient(${fond}88,${fond}88),url("${esc(bgUrl)}");`:`background:${fond};`;
+    // Opacité du voile coloré sur l'image de fond (0 = invisible, 100 = opaque).
+    // Le paramètre |opacite| du modèle Bandeau permet de régler cette valeur.
+    const overlayOpacity=Math.max(0,Math.min(100,Number(g('opacite')||40)));
+    const overlayAlpha=Math.round(overlayOpacity*255/100).toString(16).padStart(2,'0');
+    const bgStyle=bgUrl?`background-image:linear-gradient(${fond}${overlayAlpha},${fond}${overlayAlpha}),url("${esc(bgUrl)}");`:`background:${fond};`;
     return hold(`<div class="bandeau ${fx}" style="${bgStyle}border-color:${bord};color:${esc(ct||'#222')};${ct?'text-shadow:1px 1px 2px rgba(0,0,0,.7);':''}${font?`font-family:${esc(font)};`:''}">${img?`<div class="bi">${fileTag(img,'80px')}</div>`:''}<div class="bt ${tx}"><b>${inline(g('texte')||pos[0]||'')}</b>${sub?`<span>${inline(sub)}</span>`:''}</div></div>`);
   }
   if(ln==='fond'){
@@ -2043,7 +2047,7 @@ function openBannerBuilder(ta,onUpdate){
   <div class="bb-preview" id="bbPreview"><div><b id="bbTitle">Titre du bandeau</b><div id="bbSub">Sous-texte facultatif</div></div></div>
   <div class="bb-grid">
    <label>Titre<input id="bbText" value="Titre du bandeau"></label><label>Sous-texte<input id="bbSubtitle" placeholder="Sous-texte facultatif"></label>
-   <label>Couleur de fond<input id="bbColor" type="color" value="#ffd23f"></label><label>Couleur du texte<input id="bbTextColor" type="color" value="#222222"></label>
+   <label>Couleur de fond<input id="bbColor" type="color" value="#ffd23f"></label><label>Opacité du voile sur l'image de fond <input id="bbOverlayOpacity" type="range" min="0" max="100" step="1" value="40"><output id="bbOverlayOpacityValue">40%</output></label><label>Couleur du texte<input id="bbTextColor" type="color" value="#222222"></label>
    <label>Couleur de bordure<input id="bbBorder" type="color" value="#c9a000"></label><label>Effet du bandeau<select id="bbEffect"><option value="">Aucun</option><option value="neon">Néon</option><option value="retro">Rétro</option><option value="gradient">Dégradé animé</option><option value="scanlines">Lignes rétro</option><option value="glass">Verre dépoli</option><option value="pulse">Pulsation</option></select></label>
    <label>Effet du texte<select id="bbTextEffect"><option value="">Aucun</option><option value="neon">Néon</option><option value="retro">Rétro</option><option value="gradient">Dégradé</option><option value="glitch">Glitch</option></select></label>
    <label>Police<select id="bbFont"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Courier New</option><option>Tahoma</option><option>Trebuchet MS</option><option>Impact</option><option>Comic Sans MS</option><option>Consolas</option>${(db.settings.customFonts||[]).map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select></label>
@@ -2052,7 +2056,12 @@ function openBannerBuilder(ta,onUpdate){
   </div><div class="bb-actions"><button class="sec" data-close>Annuler</button><button id="bbInsert">Insérer dans la page</button></div></div>`;
   document.body.appendChild(ov);let bg='',icon='';
   const $v=id=>ov.querySelector('#'+id),preview=()=>{
-    const p=$v('bbPreview');p.style.backgroundImage=bg&&fileURLs[bg]?`linear-gradient(${ $v('bbColor').value}66,${$v('bbColor').value}66),url("${fileURLs[bg]}")`:'';p.style.backgroundColor=$v('bbColor').value;p.style.border='3px solid '+$v('bbBorder').value;p.style.color=$v('bbTextColor').value;p.style.fontFamily=$v('bbFont').value;
+    const p=$v('bbPreview');
+    // Met à jour en direct la transparence du voile coloré dans l'aperçu.
+    const overlayValue=Number($v('bbOverlayOpacity').value);
+    const overlayAlpha=Math.round(overlayValue*255/100).toString(16).padStart(2,'0');
+    $v('bbOverlayOpacityValue').textContent=overlayValue+'%';
+    p.style.backgroundImage=bg&&fileURLs[bg]?`linear-gradient(${$v('bbColor').value}${overlayAlpha},${$v('bbColor').value}${overlayAlpha}),url("${fileURLs[bg]}")`:'';p.style.backgroundColor=$v('bbColor').value;p.style.border='3px solid '+$v('bbBorder').value;p.style.color=$v('bbTextColor').value;p.style.fontFamily=$v('bbFont').value;
     p.className='bb-preview '+({neon:'fx-neon',retro:'fx-retro',gradient:'fx-gradient',scanlines:'fx-scanlines',glass:'fx-glass',pulse:'fx-pulse'}[$v('bbEffect').value]||'');
     $v('bbTitle').textContent=$v('bbText').value||'Titre du bandeau';$v('bbSub').textContent=$v('bbSubtitle').value;
     $v('bbTitle').className=({neon:'bandeau-text-neon',retro:'bandeau-text-retro',gradient:'bandeau-text-gradient',glitch:'bandeau-text-glitch'}[$v('bbTextEffect').value]||'');
@@ -2063,7 +2072,7 @@ function openBannerBuilder(ta,onUpdate){
   $v('bbIcon').onclick=async()=>{icon=await chooseImageName()||icon;$v('bbIconName').textContent=icon||'Aucune image'};
   $v('bbInsert').onclick=()=>{
     const q=v=>String(v||'').replace(/\|/g,'&#124;').replace(/\n/g,' ');
-    const lines=['{{Bandeau','|texte='+q($v('bbText').value),'|sous-texte='+q($v('bbSubtitle').value),'|couleur='+$v('bbColor').value,'|couleur-texte='+$v('bbTextColor').value,'|bordure='+$v('bbBorder').value,'|effet='+$v('bbEffect').value,'|effet-texte='+$v('bbTextEffect').value,'|police='+$v('bbFont').value];
+    const lines=['{{Bandeau','|texte='+q($v('bbText').value),'|sous-texte='+q($v('bbSubtitle').value),'|couleur='+$v('bbColor').value,'|opacite='+$v('bbOverlayOpacity').value,'|couleur-texte='+$v('bbTextColor').value,'|bordure='+$v('bbBorder').value,'|effet='+$v('bbEffect').value,'|effet-texte='+$v('bbTextEffect').value,'|police='+$v('bbFont').value];
     if(bg)lines.push('|fond-image='+bg);if(icon)lines.push('|image='+icon);lines.push('}}');
     ta.setRangeText(lines.join('\n'),ta.selectionStart,ta.selectionEnd,'end');ta.focus();onUpdate();ov.remove();
   };preview();
