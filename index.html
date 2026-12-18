@@ -127,6 +127,24 @@ details.mask{border:1px solid var(--line);padding:.4rem .8rem;margin:.6rem 0;bor
 #scrOv[hidden]{display:none}
 #scrOv img{max-width:100vw;max-height:100vh;object-fit:contain;animation:scrPop .18s ease-out}
 @keyframes scrPop{from{transform:scale(.2);opacity:.2}to{transform:scale(1);opacity:1}}
+
+/* Pop-ups administrables */
+#ghPopupLayer{position:fixed;inset:0;z-index:1450;pointer-events:none;overflow:hidden}
+.gh-popup{position:fixed;pointer-events:auto;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);z-index:1451;filter:drop-shadow(0 8px 22px #0006)}
+.gh-popup a{display:block;line-height:0;border-radius:8px;overflow:hidden}
+.gh-popup img{display:block;width:100%;height:auto;max-width:100%;max-height:calc(100vh - 24px);object-fit:contain}
+.gh-popup-close{position:absolute;right:-10px;top:-10px;width:30px;height:30px;border-radius:50%;padding:0;background:#222;color:#fff;border:2px solid #fff;line-height:1;cursor:pointer;z-index:2}
+.gh-popup.pos-center{left:50%;top:50%;transform:translate(-50%,-50%)}
+.gh-popup.pos-tl{left:12px;top:12px}.gh-popup.pos-tr{right:12px;top:12px}
+.gh-popup.pos-bl{left:12px;bottom:12px}.gh-popup.pos-br{right:12px;bottom:12px}
+.gh-popup.pos-custom{left:var(--popup-x,50%);top:var(--popup-y,50%);transform:translate(-50%,-50%)}
+.gh-popup.anim-grow{animation:ghPopupGrow 1.8s ease-in-out infinite alternate}
+.gh-popup.anim-move{animation:ghPopupMove 3s ease-in-out infinite alternate}
+.gh-popup.anim-float{animation:ghPopupFloat 2.4s ease-in-out infinite}
+@keyframes ghPopupGrow{from{scale:.82}to{scale:1.16}}
+@keyframes ghPopupMove{from{translate:-18px 0}to{translate:18px 0}}
+@keyframes ghPopupFloat{0%,100%{translate:0 0}50%{translate:0 -18px}}
+@media(prefers-reduced-motion:reduce){.gh-popup{animation:none!important}}
 @media(max-width:760px){#layout,#layout.sr{flex-direction:column}#side{width:100%;display:flex;flex-wrap:wrap;gap:0 1rem}#main,#layout.sr #main,#layout.sh #main{margin:0;width:100%}#search input{width:120px}.infocol,.flot{float:none!important;margin:.6rem auto!important}#layout.sbox #side,#layout.sbox.sr #side{margin:.5rem;width:auto}#layout.sbox #main,#layout.sbox.sr #main{margin:.5rem;width:auto}}
 /* ---- Comptes, membres, profils, messages (ajouté) ---- */
 [hidden]{display:none!important}                                  /* l'attribut hidden doit toujours cacher l'élément */
@@ -395,7 +413,7 @@ const DEF={name:'Mon Wiki',tagline:'Le wiki de notre communauté',c:'#3366cc',bg
   bgImage:'',bgMode:'cover',bgFixed:true,bgDim:0,headerImage:'',logoFile:'',logo:'',logoShape:'round',
   font:'system',titleFont:'serif',fontEffect:'none',fontSize:15,width:1300,sidePos:'left',radius:3,
   notice:'',noticeBg:'#fff3cd',noticeFg:'#533f03',footer:'',sidebar:'',sidebarTitle:'Liens',home:'Accueil',css:'',sideBox:true,sideSame:true,sideColor:'#ffffff',sideOpacity:1,sideLinks:false,
-  avatarDefault:'',membersShow:true,customFonts:[],profileBadges:[],wikiPanelStyle:'shadow',wikiHeaderFx:'none',wikiLinkStyle:'default',aesthetic:'classic',siteStatsOn:true,statsCapacityMB:0,musicPublic:false,musicAlbums:[],libraryPublic:false,gamesPublic:false,ganghubPublic:false,dockMusicImage:'',dockLibraryImage:'',dockGamesImage:'',dockGanghubImage:'',libraryItems:[],gameItems:[],videoItems:[],scrOn:false,scrImage:'',scrSound:'',scrDuration:2,scrVolume:1,scrIcon:'👁',scrSide:'right',scrOpacity:0.85,ganghub:{name:'GangHub',primary:'#e62117',background:'#0f0f0f',text:'#f1f1f1',button:'#272727',cardWidth:260,columns:4,thumbStyle:'rounded',showDescriptions:true,playerStyle:'standard',homeLayout:'latest',hosts:[],videos:[],playlists:[],channels:[]}};
+  avatarDefault:'',membersShow:true,customFonts:[],profileBadges:[],wikiPanelStyle:'shadow',wikiHeaderFx:'none',wikiLinkStyle:'default',aesthetic:'classic',siteStatsOn:true,statsCapacityMB:0,musicPublic:false,musicAlbums:[],libraryPublic:false,gamesPublic:false,ganghubPublic:false,dockMusicImage:'',dockLibraryImage:'',dockGamesImage:'',dockGanghubImage:'',libraryItems:[],gameItems:[],videoItems:[],scrOn:false,scrImage:'',scrSound:'',scrDuration:2,scrVolume:1,scrIcon:'👁',scrSide:'right',scrOpacity:0.85,popups:[],ganghub:{name:'GangHub',primary:'#e62117',background:'#0f0f0f',text:'#f1f1f1',button:'#272727',cardWidth:260,columns:4,thumbStyle:'rounded',showDescriptions:true,playerStyle:'standard',homeLayout:'latest',hosts:[],videos:[],playlists:[],channels:[]}};
 const FONTS={system:'-apple-system,"Segoe UI",Roboto,Arial,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'Consolas,"Courier New",monospace',comic:'"Comic Sans MS","Comic Neue",cursive',impact:'Impact,"Arial Black",sans-serif',verdana:'Verdana,Geneva,sans-serif',trebuchet:'"Trebuchet MS",sans-serif'};
 const fontFamily=(k,list)=>{const f=(list||(db&&db.settings&&db.settings.customFonts)||[]).find(x=>x.id===k);return f?`'${String(f.name).replace(/['\\]/g,'')}',sans-serif`:FONTS[k]||FONTS.system};
 const PRESETS={
@@ -424,7 +442,7 @@ function save(){
 }
 // Complète les données chargées avec les valeurs par défaut (réglages, pages, comptes)
 function ensure(d){
-  d.settings=Object.assign({},DEF,d.settings||{});
+  d.settings=Object.assign({},DEF,d.settings||{});d.settings.popups=Array.isArray(d.settings.popups)?d.settings.popups:[];
   if(d.settings.color){d.settings.c=d.settings.color;delete d.settings.color}
   d.pages=d.pages||{};
   d.auth=ensureAuth(d.auth);d.emojis=d.emojis||{};d.settings.musicAlbums=Array.isArray(d.settings.musicAlbums)?d.settings.musicAlbums:[];d.settings.musicPublic=!!d.settings.musicPublic;d.settings.libraryItems=Array.isArray(d.settings.libraryItems)?d.settings.libraryItems:[];d.settings.gameItems=Array.isArray(d.settings.gameItems)?d.settings.gameItems:[];d.settings.videoItems=Array.isArray(d.settings.videoItems)?d.settings.videoItems:[];d.settings.ganghub=Object.assign({name:'GangHub',primary:'#e62117',background:'#0f0f0f',text:'#f1f1f1',button:'#272727',cardWidth:260,columns:4,thumbStyle:'rounded',showDescriptions:true,playerStyle:'standard',homeLayout:'latest',hosts:[],videos:[],playlists:[],channels:[]},d.settings.ganghub||{});['hosts','videos','playlists','channels'].forEach(k=>d.settings.ganghub[k]=Array.isArray(d.settings.ganghub[k])?d.settings.ganghub[k]:[]);if(!d.settings.ganghub.videos.length&&d.settings.videoItems.length)d.settings.ganghub.videos=d.settings.videoItems.map(v=>({id:v.id||'ghv_'+rid(),title:v.title||v.file||'Vidéo',description:v.description||'',url:v.url||'',driveId:v.driveId||'',hostId:'',channelId:'',category:'Autres',thumbnail:'',legacyFile:v.file||''}));d.settings.musicAlbums.forEach(a=>{a.tracks=Array.isArray(a.tracks)?a.tracks:[];a.tracks.forEach(t=>{if(!t.id)t.id='track_'+rid()})});   // comptes, rôles, conversations
@@ -1821,10 +1839,16 @@ function fileTag(name,params){
 // Met en forme le texte d'une ligne : liens, gras, italique, fichiers
 function inline(s){
   s=esc(s);
-  s=s.replace(/\[\[(?:Fichier|File|Image|Audio|Son|Vidéo|Video):([^\]|]+)(?:\|([^\]]*))?\]\]/gi,(m,f,alt)=>fileTag(unesc(f).trim(),unesc(alt||'')));
+  s=s.replace(/\[\[(?:Fichier|File|Image|Audio|Son|Vidéo|Video):([^\]|]+)(?:\|([^\]]*))?\]\]/gi,(m,f,alt)=>hold(fileTag(unesc(f).trim(),unesc(alt||''))));
+  // Les liens externes au format [URL texte] sont protégés avant la détection des URL simples.
+  s=s.replace(/\[(https?:\/\/[^\s\]]+)(?:\s+([^\]]+))?\]/g,(m,u,l)=>hold(`<a href="${u}" target="_blank" rel="noopener noreferrer" class="ext">${l||u}</a>`));
+  // Les URL écrites directement dans le texte deviennent elles aussi cliquables.
+  s=s.replace(/https?:\/\/[^\s<]+/g,u=>{
+    const clean=u.replace(/[),.!?;:]+$/,'');const tail=u.slice(clean.length);
+    return `<a href="${clean}" target="_blank" rel="noopener noreferrer" class="ext">${clean}</a>${tail}`;
+  });
   s=s.replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g,(m,t,l)=>{
     const n=norm(unesc(t));return `<a href="#/wiki/${slug(n)}" class="${db.pages[n]?'':'new'}">${l||t}</a>`});
-  s=s.replace(/\[(https?:\/\/[^\s\]]+)(?:\s+([^\]]+))?\]/g,(m,u,l)=>`<a href="${u}" target="_blank" rel="noopener" class="ext">${l||u}</a>`);
   s=s.replace(/'''(.+?)'''/g,'<b>$1</b>').replace(/''(.+?)''/g,'<i>$1</i>');
   return s;
 }
@@ -2087,7 +2111,34 @@ function tabs(t,cur){
   const A=(h,l,on)=>`<a class="${on?'on':''}" href="${h}">${l}</a>`;
   return `<div class="tabs">${A('#/wiki/'+slug(base),'Page',cur==='v'&&!isD)}${A('#/wiki/'+slug('Discussion:'+base),'Discussion',isD&&cur==='v')}${can('edit')?A('#/edit/'+slug(t),'Modifier',cur==='e'):''}${A('#/history/'+slug(t),'Historique',cur==='h')}${A('#/special/links/'+slug(t),'Liens',cur==='l')}</div>`;
 }
-function setMain(h){$('#main').innerHTML=h;bindChunkedVideos($('#main'));renderSiteStats();window.scrollTo(0,0)}
+let popupTimers=[];
+function popupDestination(p){
+  const target=String(p.target||'').trim();
+  if(p.targetType==='wiki')return '#/wiki/'+slug(norm(target));
+  return /^https?:\/\//i.test(target)?target:'';
+}
+function renderPopups(){
+  let layer=$('#ghPopupLayer');
+  if(!layer){layer=document.createElement('div');layer.id='ghPopupLayer';document.body.appendChild(layer);}
+  popupTimers.forEach(clearTimeout);popupTimers=[];layer.innerHTML='';
+  if(!uid||!db?.settings?.popups?.length)return;
+  db.settings.popups.filter(p=>p&&p.enabled!==false&&p.image&&fileURLs[p.image]).forEach(p=>{
+    const timer=setTimeout(()=>{
+      const href=popupDestination(p);if(!href)return;
+      const el=document.createElement('div');
+      el.className='gh-popup pos-'+(['center','tl','tr','bl','br','custom'].includes(p.position)?p.position:'center')+' anim-'+(['none','grow','move','float'].includes(p.animation)?p.animation:'none');
+      el.style.width=Math.max(80,Math.min(900,Number(p.width)||260))+'px';
+      if(p.position==='custom'){el.style.setProperty('--popup-x',Math.max(0,Math.min(100,Number(p.x)||50))+'%');el.style.setProperty('--popup-y',Math.max(0,Math.min(100,Number(p.y)||50))+'%');}
+      const link=document.createElement('a');link.href=href;link.title=p.name||'Ouvrir';
+      if(/^https?:\/\//i.test(href)){link.target='_blank';link.rel='noopener noreferrer';}
+      const img=document.createElement('img');img.src=fileURLs[p.image];img.alt=p.name||'Pop-up';link.appendChild(img);el.appendChild(link);
+      const close=document.createElement('button');close.type='button';close.className='gh-popup-close';close.textContent='×';close.setAttribute('aria-label','Fermer');close.onclick=()=>el.remove();el.appendChild(close);
+      layer.appendChild(el);
+    },Math.max(0,Number(p.delay)||0)*1000);
+    popupTimers.push(timer);
+  });
+}
+function setMain(h){$('#main').innerHTML=h;bindChunkedVideos($('#main'));renderSiteStats();renderPopups();window.scrollTo(0,0)}
 // Affiche une page du wiki
 function viewPage(t){
   const p=db.pages[t];
@@ -2315,6 +2366,23 @@ function settingsPage(){
     ${F('Icône du bouton',T('scrIcon'))}${F('Côté de l\'écran',sel('scrSide',{right:'Droite',left:'Gauche'}))}${F('Discrétion du bouton',N('scrOpacity',0.15,1,0.05,'range'))}</div>
     <button class="sec" id="scrTest">Tester</button>
   </fieldset>
+  ${can('roles')?`<fieldset><legend>Pop-ups du wiki (administrateur)</legend>
+    <p class="muted">Crée des images cliquables qui apparaissent sur les pages du wiki. Choisis leur destination, emplacement, taille, délai et animation. Seuls les administrateurs peuvent les configurer.</p>
+    <div id="popupList" class="row"></div>
+    <div class="grid2">
+      <div class="row"><label>Nom du pop-up</label><input id="popupName" type="text" placeholder="Ex. Annonce spéciale"></div>
+      <div class="row"><label>Image</label><button type="button" class="sec" id="popupImagePick">🖼 Choisir une image</button> <span id="popupImageName" class="muted">Aucune image</span></div>
+      <div class="row"><label>Destination</label><select id="popupTargetType"><option value="wiki">Page du wiki</option><option value="external">Site extérieur</option></select><input id="popupTarget" type="text" placeholder="Titre de page ou https://exemple.com"></div>
+      <div class="row"><label>Emplacement</label><select id="popupPosition"><option value="center">Milieu de l’écran</option><option value="tl">En haut à gauche</option><option value="tr">En haut à droite</option><option value="bl">En bas à gauche</option><option value="br">En bas à droite</option><option value="custom">Position personnalisée (%)</option></select></div>
+      <div class="row"><label>Position horizontale X (%)</label><input id="popupX" type="number" min="0" max="100" value="50"></div>
+      <div class="row"><label>Position verticale Y (%)</label><input id="popupY" type="number" min="0" max="100" value="50"></div>
+      <div class="row"><label>Animation</label><select id="popupAnimation"><option value="none">Aucune (fixe)</option><option value="grow">Grossir / rétrécir</option><option value="move">Bouger horizontalement</option><option value="float">Flotter verticalement</option></select></div>
+      <div class="row"><label>Largeur de l’image (px)</label><input id="popupWidth" type="number" min="80" max="900" value="260"></div>
+      <div class="row"><label>Délai avant apparition (secondes)</label><input id="popupDelay" type="number" min="0" max="120" value="0"></div>
+    </div>
+    <label style="font-weight:400"><input type="checkbox" id="popupEnabled" checked> Pop-up activé</label>
+    <p><button type="button" class="sec" id="popupAdd">＋ Ajouter le pop-up</button> <button type="button" class="sec" id="popupCancelEdit" hidden>Annuler la modification</button></p>
+  </fieldset>`:''}
   <fieldset><legend>Comptes, membres et rôles</legend>
     ${F('Photo de profil par défaut (pour les membres sans photo)',PK('avatarDefault','image'))}
     ${CK('membersShow','Afficher la liste des membres à droite')}
@@ -2376,10 +2444,24 @@ function settingsPage(){
   ['Name','Primary','Background','Text','Button','Width','Columns','Thumb','Player','Layout','Descriptions'].forEach(k=>{const el=$('#ghSet'+k);if(!el)return;const key={Name:'name',Primary:'primary',Background:'background',Text:'text',Button:'button',Width:'cardWidth',Columns:'columns',Thumb:'thumbStyle',Player:'playerStyle',Layout:'homeLayout',Descriptions:'showDescriptions'}[k];if(el.type==='checkbox')el.checked=!!ghCfg[key];else el.value=ghCfg[key]??'';el.oninput=el.onchange=()=>{ghCfg[key]=el.type==='checkbox'?el.checked:(['cardWidth','columns'].includes(key)?Number(el.value):el.value);};});
   const drawGhHosts=()=>{$('#ghHostList').innerHTML=ghCfg.hosts.map(h=>`<div class="chip"><b>${esc(h.name)}</b> ${h.email?`<small>${esc(h.email)}</small>`:''} <small>ID : ${esc(h.id)}</small> <a href="#" data-ghhost-edit="${esc(h.id)}">Modifier</a> · <a href="#" data-ghhost-del="${esc(h.id)}">Supprimer</a></div>`).join('')||'<span class="muted">Aucun hôte enregistré.</span>';$('#ghHostList').querySelectorAll('[data-ghhost-edit]').forEach(a=>a.onclick=e=>{e.preventDefault();const h=ghCfg.hosts.find(x=>x.id===a.dataset.ghhostEdit);if(!h)return;const n=prompt('Nom de l’hôte :',h.name);if(n===null)return;const em=prompt('Adresse Google (facultative) :',h.email||'');if(em===null)return;if(n.trim()){h.name=n.trim();h.email=em.trim();drawGhHosts()}});$('#ghHostList').querySelectorAll('[data-ghhost-del]').forEach(a=>a.onclick=e=>{e.preventDefault();if(!confirm('Supprimer cet hôte ? Les vidéos associées resteront enregistrées.'))return;ghCfg.hosts=ghCfg.hosts.filter(h=>h.id!==a.dataset.ghhostDel);drawGhHosts()})};
   drawGhHosts();$('#ghHostAdd').onclick=()=>{const name=$('#ghHostName').value.trim();if(!name)return alert('Indique un nom pour cet hôte.');ghCfg.hosts.push({id:'ghhost_'+rid(),name,email:$('#ghHostEmail').value.trim()});$('#ghHostName').value='';$('#ghHostEmail').value='';drawGhHosts()};
+  if(can('roles')){
+    cfg.popups=Array.isArray(cfg.popups)?cfg.popups:[];
+    let popupImage='',popupEditId='';
+    const popupList=$('#popupList');
+    const resetPopupForm=()=>{popupEditId='';popupImage='';$('#popupName').value='';$('#popupImageName').textContent='Aucune image';$('#popupTargetType').value='wiki';$('#popupTarget').value='';$('#popupPosition').value='center';$('#popupX').value=50;$('#popupY').value=50;$('#popupAnimation').value='none';$('#popupWidth').value=260;$('#popupDelay').value=0;$('#popupEnabled').checked=true;$('#popupAdd').textContent='＋ Ajouter le pop-up';$('#popupCancelEdit').hidden=true;};
+    const drawPopups=()=>{popupList.innerHTML=cfg.popups.map(p=>`<div class="chip" style="display:flex;align-items:center;gap:8px;margin:.35rem 0"><b>${esc(p.name||'Pop-up')}</b><small>${p.enabled===false?'Désactivé':'Actif'} · ${esc(p.position||'center')} · ${esc(p.animation||'none')}</small><a href="#" data-pedit="${esc(p.id)}">Modifier</a> · <a href="#" data-pdel="${esc(p.id)}">Supprimer</a></div>`).join('')||'<span class="muted">Aucun pop-up configuré.</span>';
+      popupList.querySelectorAll('[data-pedit]').forEach(a=>a.onclick=e=>{e.preventDefault();const p=cfg.popups.find(x=>x.id===a.dataset.pedit);if(!p)return;popupEditId=p.id;popupImage=p.image||'';$('#popupName').value=p.name||'';$('#popupImageName').textContent=popupImage||'Aucune image';$('#popupTargetType').value=p.targetType||'wiki';$('#popupTarget').value=p.target||'';$('#popupPosition').value=p.position||'center';$('#popupX').value=p.x??50;$('#popupY').value=p.y??50;$('#popupAnimation').value=p.animation||'none';$('#popupWidth').value=p.width||260;$('#popupDelay').value=p.delay||0;$('#popupEnabled').checked=p.enabled!==false;$('#popupAdd').textContent='Enregistrer les modifications';$('#popupCancelEdit').hidden=false;});
+      popupList.querySelectorAll('[data-pdel]').forEach(a=>a.onclick=e=>{e.preventDefault();if(!confirm('Supprimer ce pop-up ?'))return;cfg.popups=cfg.popups.filter(x=>x.id!==a.dataset.pdel);drawPopups();preview();});
+    };
+    $('#popupImagePick').onclick=async()=>{const n=await chooseImageName();if(n){popupImage=n;$('#popupImageName').textContent=n;}};
+    $('#popupAdd').onclick=()=>{const name=$('#popupName').value.trim()||'Pop-up';const target=$('#popupTarget').value.trim();const type=$('#popupTargetType').value;if(!popupImage||!fileURLs[popupImage])return alert('Choisis une image disponible dans la bibliothèque.');if(!target)return alert('Indique une destination.');if(type==='external'&&!/^https?:\/\//i.test(target))return alert('Le lien externe doit commencer par http:// ou https://');const item={id:popupEditId||'popup_'+rid(),name,image:popupImage,targetType:type,target,position:$('#popupPosition').value,x:Number($('#popupX').value)||50,y:Number($('#popupY').value)||50,animation:$('#popupAnimation').value,width:Number($('#popupWidth').value)||260,delay:Number($('#popupDelay').value)||0,enabled:$('#popupEnabled').checked};if(popupEditId){const i=cfg.popups.findIndex(x=>x.id===popupEditId);if(i>=0)cfg.popups[i]=item;}else cfg.popups.push(item);resetPopupForm();drawPopups();preview();};
+    $('#popupCancelEdit').onclick=resetPopupForm;
+    drawPopups();
+  }
   emoManage();
   $('#scrTest').onclick=()=>{const old=db.settings;db.settings=collect();screamer();db.settings=old};
   $('#ss').onclick=()=>{
-    const s=collect();s.ganghub=ghCfg;s.sidebar=s.sidebar.trim();s.customFonts=cfg.customFonts||[];s.profileBadges=cfg.profileBadges||[];s.musicAlbums=cfg.musicAlbums||[];db.settings=s;touchSettings();applySettings();buildSideCustom();alert('Paramètres enregistrés !');
+    const s=collect();s.ganghub=ghCfg;s.sidebar=s.sidebar.trim();s.customFonts=cfg.customFonts||[];s.profileBadges=cfg.profileBadges||[];s.musicAlbums=cfg.musicAlbums||[];s.popups=cfg.popups||[];db.settings=s;touchSettings();applySettings();buildSideCustom();renderPopups();alert('Paramètres enregistrés !');
   };
   $('#rst').onclick=async()=>{if(confirm('Tout effacer ?')&&confirm('Vraiment sûr ?')){
     const ka=db.auth,ke=db.emojis;db=fresh();db.auth=ka;db.emojis=ke;save();await clearFiles();   // on garde les comptes lors d'une réinitialisation
