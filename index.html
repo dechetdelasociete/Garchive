@@ -85,6 +85,7 @@ legend{font-weight:700;padding:0 .4rem}
 .bandeau .bi{flex:none;display:flex}
 .bandeau .bi img{height:80px!important;width:auto!important;border:0;background:none;padding:0;margin:0}
 .bandeau .bt{flex:1;text-align:center}.bandeau .bt b{display:block;font-size:1.5rem;line-height:1.2}.bandeau .bt span{display:block;font-size:.95rem}
+.bandeau{background-size:cover;background-position:center;background-repeat:no-repeat;position:relative;isolation:isolate;overflow:hidden}.bandeau.fx-neon{box-shadow:0 0 8px var(--fx-color,#4de1ff),0 0 20px var(--fx-color,#4de1ff),inset 0 0 12px #fff3}.bandeau.fx-retro{box-shadow:5px 5px 0 #0005;text-shadow:2px 2px 0 #0004;filter:saturate(1.15)}.bandeau.fx-gradient::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(110deg,#ff4fd855,#4de1ff66,#65ff9a55);background-size:250% 100%;animation:fxg 8s ease infinite}.bandeau.fx-scanlines::after{content:'';position:absolute;inset:0;z-index:0;background:repeating-linear-gradient(0deg,transparent 0 4px,#0003 5px 6px);pointer-events:none}.bandeau .bi,.bandeau .bt{position:relative;z-index:1}.bandeau.fx-glass{backdrop-filter:blur(8px);border-color:#ffffffaa!important;box-shadow:0 8px 24px #0003}.bandeau.fx-pulse{animation:fxp 2s ease-in-out infinite}.bandeau-text-neon{text-shadow:0 0 3px #fff,0 0 8px currentColor,0 0 18px currentColor}.bandeau-text-retro{text-shadow:2px 2px 0 #0006,3px 3px 0 #fff5}.bandeau-text-gradient{background:linear-gradient(90deg,#ff4fd8,#4de1ff,#65ff9a);background-clip:text;-webkit-background-clip:text;color:transparent}.bandeau-text-glitch{text-shadow:2px 0 #f0f,-2px 0 #0ff;animation:fxglitch 2.5s steps(2) infinite}.wiki-font-neon{ text-shadow:0 0 2px currentColor,0 0 7px color-mix(in srgb,var(--c) 80%,transparent),0 0 14px color-mix(in srgb,var(--c) 65%,transparent)}.wiki-font-retro{text-shadow:2px 2px 0 #0003}.wiki-font-outline{-webkit-text-stroke:.45px currentColor;text-shadow:0 1px 2px #0005}
 .note{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:.4rem 1.5rem;margin:.6rem 0;font-style:italic}
 .cadre{border-left:5px solid;padding:.6rem 1rem;margin:.6rem 0;border-radius:var(--r)}
 .infocol{float:right;clear:right;width:280px;max-width:100%;margin:.3rem 0 1rem 1.2rem}
@@ -377,7 +378,7 @@ const savePrefs=()=>{try{localStorage.setItem('wiki_prefs_v1',JSON.stringify(pre
 /* ---------- Réglages par défaut ---------- */
 const DEF={name:'Mon Wiki',tagline:'Le wiki de notre communauté',c:'#3366cc',bg:'#f6f6f6',panel:'#ffffff',text:'#202122',header:'#ffffff',border:'#a2a9b1',panelOpacity:1,
   bgImage:'',bgMode:'cover',bgFixed:true,bgDim:0,headerImage:'',logoFile:'',logo:'',logoShape:'round',
-  font:'system',titleFont:'serif',fontSize:15,width:1300,sidePos:'left',radius:3,
+  font:'system',titleFont:'serif',fontEffect:'none',fontSize:15,width:1300,sidePos:'left',radius:3,
   notice:'',noticeBg:'#fff3cd',noticeFg:'#533f03',footer:'',sidebar:'',sidebarTitle:'Liens',home:'Accueil',css:'',sideBox:true,sideSame:true,sideColor:'#ffffff',sideOpacity:1,sideLinks:false,
   avatarDefault:'',membersShow:true,customFonts:[],profileBadges:[],wikiPanelStyle:'shadow',wikiHeaderFx:'none',wikiLinkStyle:'default',aesthetic:'classic',siteStatsOn:true,statsCapacityMB:0,musicPublic:false,musicAlbums:[],libraryPublic:false,gamesPublic:false,ganghubPublic:false,dockMusicImage:'',dockLibraryImage:'',dockGamesImage:'',dockGanghubImage:'',libraryItems:[],gameItems:[],videoItems:[],scrOn:false,scrImage:'',scrSound:'',scrDuration:2,scrVolume:1,scrIcon:'👁',scrSide:'right',scrOpacity:0.85,ganghub:{name:'GangHub',primary:'#e62117',background:'#0f0f0f',text:'#f1f1f1',button:'#272727',cardWidth:260,columns:4,thumbStyle:'rounded',showDescriptions:true,playerStyle:'standard',homeLayout:'latest',hosts:[],videos:[],playlists:[],channels:[]}};
 const FONTS={system:'-apple-system,"Segoe UI",Roboto,Arial,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'Consolas,"Courier New",monospace',comic:'"Comic Sans MS","Comic Neue",cursive',impact:'Impact,"Arial Black",sans-serif',verdana:'Verdana,Geneva,sans-serif',trebuchet:'"Trebuchet MS",sans-serif'};
@@ -669,7 +670,7 @@ nom2.png|Légende 2
 |}</nowiki>
 
 == Bandeaux, infobox et autres modèles ==
-<nowiki>{{Bandeau|texte=Titre|sous-texte=Petit texte|image=logo.png|couleur=#ffd23f|bordure=#c9a000}}</nowiki>
+<nowiki>{{Bandeau|texte=Titre|sous-texte=Petit texte|image=logo.png|fond-image=fond.jpg|effet=neon|effet-texte=neon|police=Georgia|couleur=#ffd23f|bordure=#c9a000}}</nowiki>
 <nowiki>{{Infobox|titre=Nom|image=photo.png|légende=Légende|section=Infos|Autre nom=Truc|Origine=Ici}}</nowiki>
 <nowiki>{{Note|Peut-être cherchais-tu [[Autre page]] ?}}</nowiki>
 <nowiki>{{Cadre|Un message important|couleur=#ffe9e9|bordure=#d33}}</nowiki>
@@ -677,7 +678,7 @@ nom2.png|Légende 2
 <nowiki>{{YouTube|id=dQw4w9WgXcQ}}
 {{GangHubVideo|id=TITRE_EXACT_OU_ID_DE_LA_VIDEO}}
 {{GangGame|id=mon-jeu|url=https://exemple.com/jeu}}
-{{Style|police=Georgia|couleur=#3366cc|contenu=Texte personnalisé}}</nowiki>
+{{Style|police=Georgia|couleur=#3366cc|effet=neon|contenu=Texte personnalisé}}</nowiki>
 
 Fond différent pour une seule page (à écrire n'importe où dans la page) :
 <nowiki>{{Fond|image=mon-fond.png|couleur=#220033|assombrir=0.3|transparence=0.8|mode=remplir}}</nowiki>
@@ -1676,7 +1677,16 @@ function callTemplate(inner,depth){
   if(ln==='bandeau'){
     const fond=esc(g('couleur')||'#ffd23f'),bord=esc(g('bordure')||'#c9a000'),ct=g('couleur-texte');
     const img=imgName(g('image')),sub=g('sous-texte','soustexte');
-    return hold(`<div class="bandeau" style="background:${fond};border-color:${bord};color:${esc(ct||'#222')};${ct?'text-shadow:1px 1px 2px rgba(0,0,0,.7);':''}">${img?`<div class="bi">${fileTag(img,'80px')}</div>`:''}<div class="bt"><b>${inline(g('texte')||pos[0]||'')}</b>${sub?`<span>${inline(sub)}</span>`:''}</div></div>`);
+    const bgName=imgName(g('fond-image','image-fond','background'));
+    const bgUrl=bgName&&fileURLs[bgName]?fileURLs[bgName]:'';
+    const fxMap={neon:'fx-neon',retro:'fx-retro',gradient:'fx-gradient',scanlines:'fx-scanlines',glass:'fx-glass',pulse:'fx-pulse'};
+    const txMap={neon:'bandeau-text-neon',retro:'bandeau-text-retro',gradient:'bandeau-text-gradient',glitch:'bandeau-text-glitch'};
+    const fx=fxMap[(g('effet')||'').toLowerCase()]||'',tx=txMap[(g('effet-texte','effet-typo')||'').toLowerCase()]||'';
+    const requestedFont=g('police','font'),imported=(db.settings.customFonts||[]).find(f=>f.id===requestedFont);
+    const allowed=['Arial','Georgia','Verdana','Courier New','Tahoma','Trebuchet MS','Impact','Comic Sans MS','Consolas'];
+    const font=imported?fontFamily(imported.id,db.settings.customFonts):(allowed.includes(requestedFont)?requestedFont:'');
+    const bgStyle=bgUrl?`background-image:linear-gradient(${fond}88,${fond}88),url("${esc(bgUrl)}");`:`background:${fond};`;
+    return hold(`<div class="bandeau ${fx}" style="${bgStyle}border-color:${bord};color:${esc(ct||'#222')};${ct?'text-shadow:1px 1px 2px rgba(0,0,0,.7);':''}${font?`font-family:${esc(font)};`:''}">${img?`<div class="bi">${fileTag(img,'80px')}</div>`:''}<div class="bt ${tx}"><b>${inline(g('texte')||pos[0]||'')}</b>${sub?`<span>${inline(sub)}</span>`:''}</div></div>`);
   }
   if(ln==='fond'){
     if(ctxView)pageBg={image:g('image')?imgName(g('image')):undefined,couleur:g('couleur')||undefined,mode:g('mode')||undefined,assombrir:g('assombrir'),transparence:g('transparence')};
@@ -1699,7 +1709,8 @@ function callTemplate(inner,depth){
     const font=imported?fontFamily(imported.id,db.settings.customFonts):(allowed.includes(requestedFont)?requestedFont:'inherit');
     const color=/^#[0-9a-f]{6}$/i.test(g('couleur','color'))?g('couleur','color'):'inherit';
     const content=(g('contenu','texte')||pos[0]||'').replace(/&#124;/g,'|');
-    return hold(`<span style="font-family:${esc(font)};color:${color}">${inline(content)}</span>`);
+    const effectMap={neon:'bandeau-text-neon',retro:'bandeau-text-retro',gradient:'bandeau-text-gradient',glitch:'bandeau-text-glitch'};const effect=effectMap[(g('effet')||'').toLowerCase()]||'';
+    return hold(`<span class="${effect}" style="font-family:${esc(font)};color:${color}">${inline(content)}</span>`);
   }
   if(ln==='ganghubvideo'||ln==='ghvideo'){
     const id=g('id')||pos[0]||'';
@@ -1742,7 +1753,7 @@ function callTemplate(inner,depth){
   return expand(t,depth+1);
 }
 const TPL={
-  bandeau:"\n{{Bandeau\n|texte=Titre du bandeau\n|sous-texte=Petit texte\n|image=\n|couleur=#ffd23f\n|bordure=#c9a000\n}}\n",
+  bandeau:"\n{{Bandeau\n|texte=Titre du bandeau\n|sous-texte=Petit texte\n|image=\n|fond-image=\n|effet=neon\n|effet-texte=neon\n|police=Georgia\n|couleur=#ffd23f\n|bordure=#c9a000\n}}\n",
   infobox:"{{Infobox\n|dessus=\n|titre=Nom\n|image=\n|légende=\n|section=Informations\n|Autre nom=\n|Origine=\n|dessous=\n}}\n",
   note:"{{Note|Peut-être cherchais-tu [[Autre page]] ?}}\n",
   cadre:"{{Cadre|Message important|couleur=#ffe9e9|bordure=#d33}}\n",
@@ -1878,6 +1889,7 @@ function applySettings(s){
   set('--hdr',hex2rgba(P.header,po));set('--border',P.border);
   set('--sidebg',hex2rgba((!dk&&!s.sideSame)?s.sideColor:P.panel,s.sideOpacity));
   set('--font',fontFamily(s.font,s.customFonts));set('--tfont',fontFamily(s.titleFont,s.customFonts));
+  document.body.classList.remove('wiki-font-neon','wiki-font-retro','wiki-font-outline');if(s.fontEffect&&s.fontEffect!=='none')document.body.classList.add('wiki-font-'+s.fontEffect);
   let ff=document.getElementById('wikiCustomFonts');if(!ff){ff=document.createElement('style');ff.id='wikiCustomFonts';document.head.appendChild(ff)}
   ff.textContent=(s.customFonts||[]).filter(x=>x.file&&fileURLs[x.file]).map(x=>`@font-face{font-family:'${String(x.name).replace(/['\\]/g,'')}';src:url('${fileURLs[x.file]}') format('${/\.woff2?$/i.test(x.file)?'woff2':/\.woff$/i.test(x.file)?'woff':/\.otf$/i.test(x.file)?'opentype':'truetype'}');font-display:swap}`).join('\n');
   set('--fs',s.fontSize+'px');set('--w',s.width>0?s.width+'px':'100%');set('--r',s.radius+'px');
@@ -2173,6 +2185,7 @@ function settingsPage(){
   <fieldset><legend>Mise en page et police</legend>
     <div class="grid2">
     ${F('Police du texte',sel('font',FONTS_L()))}${F('Police des titres',sel('titleFont',FONTS_L()))}
+    ${F('Effet sur les textes',sel('fontEffect',{none:'Aucun',neon:'Lumineux néon',retro:'Ombre rétro',outline:'Contour'}))}
     ${F('Taille du texte (px)',N('fontSize',11,24))}${F('Largeur max. du site (px, 0 = pleine largeur)',N('width',0,3000,50))}
     ${F('Arrondi des coins (px)',N('radius',0,20))}${F('Menu latéral',sel('sidePos',{left:'À gauche',right:'À droite',hidden:'Masqué'}))}</div>
   </fieldset>
@@ -2238,7 +2251,7 @@ function settingsPage(){
 
   <fieldset><legend>Zone dangereuse</legend><p class="muted">Remet le wiki à zéro (pages et fichiers supprimés sur cet appareil). Fais une sauvegarde avant !</p>
     <button class="dng" id="rst">Réinitialiser le wiki</button></fieldset>`);
-  function FONTS_L(){return Object.assign({system:'Système (moderne)',serif:'Serif (Georgia)',mono:'Machine à écrire',comic:'Comic',impact:'Impact',verdana:'Verdana',trebuchet:'Trebuchet'},Object.fromEntries((cfg.customFonts||[]).map(f=>[f.id,f.name])))}
+  function FONTS_L(){return Object.assign({system:'Système (moderne)',serif:'Serif (Georgia)',mono:'Machine à écrire',comic:'Comic',impact:'Impact',verdana:'Verdana',trebuchet:'Trebuchet'},Object.fromEntries((cfg.customFonts||[]).map(f=>[f.id,f.name+' (importée)'])))}
   const els=[...document.querySelectorAll('#main [data-k]')];
   const setVals=()=>els.forEach(e=>{const v=cfg[e.dataset.k];if(e.type==='checkbox')e.checked=!!v;else e.value=v})
   const collect=()=>{const s=Object.assign({},cfg);els.forEach(e=>{const k=e.dataset.k;s[k]=e.type==='checkbox'?e.checked:(e.type==='number'||e.type==='range')?(Number(e.value)||0):e.value});return s};
