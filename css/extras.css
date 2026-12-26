@@ -1,0 +1,29 @@
+/* Façade */
+body.front>*:not(#front):not(.modal){display:none!important}
+body.front{background:#fff!important}
+#front{position:fixed;inset:0;overflow:auto;z-index:99999;background:var(--fb);color:var(--ft);font:17px/1.6 system-ui,sans-serif;text-align:center}
+#front header{padding:1.2rem;font-size:1.4rem;text-align:left}
+#front .hero{padding:3rem 1rem}#front h1{border:0;text-transform:none;letter-spacing:0;font-size:clamp(1.8rem,6vw,3.2rem);line-height:1.15;margin:0 0 .6rem}
+#front #fcta{background:var(--fa);color:#fff;border:0;border-radius:99px;padding:.8rem 2rem;font:inherit;cursor:pointer}
+#front img{display:block;max-width:min(90%,600px);margin:2rem auto 0;border-radius:16px}
+#front ul{list-style:none;display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;padding:2rem 1rem}
+#front li{border:1px solid color-mix(in srgb,var(--fa) 40%,transparent);border-radius:14px;padding:1.2rem;width:240px}
+#front footer{padding:2rem 1rem;font-size:.85rem;opacity:.75}
+#front #fsecret{background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;padding:0}
+/* Thème « chronique de guerre » */
+body.tfr{--c:var(--tfr)!important;--lnk:color-mix(in srgb,var(--tfr) 65%,white)!important;--bg:#14130f!important;--panel:#211f1a!important;--ps:#211f1a!important;--txt:#e8e2d3!important;--hdr:#1b1914!important;--border:#4d4636!important;--sidebg:#1b1914!important;--tfont:"Oswald","Arial Narrow",Impact,sans-serif!important}
+body.tfr #top{border-bottom:3px solid var(--tfr)}
+body.tfr h1,body.tfr h2{text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--tfr)}
+body.tfr #side h4,body.tfr #members h4,body.tfr legend{text-transform:uppercase;color:var(--lnk);letter-spacing:.06em}
+body.tfr #main th{background:color-mix(in srgb,var(--tfr) 35%,#211f1a)}
+body.tfr input,body.tfr textarea,body.tfr select{background:#17150f;color:var(--txt);border:1px solid var(--border)}
+/* Fluidité */
+body.fluide a,body.fluide button{transition:background-color .15s,color .15s,filter .15s,transform .1s}
+body.fluide button:active{transform:scale(.97)}
+body.fluide #main.enter{animation:enter .18s ease-out}
+body.fluide .msg{content-visibility:auto;contain-intrinsic-size:auto 70px}
+@keyframes enter{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){body.fluide *{animation:none!important;transition:none!important}}
+/* Validation */
+.pbadge{background:#d33;color:#fff;border-radius:99px;padding:0 .45rem;font-size:.75rem;font-weight:700}
+.preq{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.4rem 0}

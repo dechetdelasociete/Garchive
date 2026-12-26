@@ -2304,5 +2304,4 @@ $('#mrg').onclick=async e=>{
 };
 
 initMusicPlayer();
-init().catch(e=>{$('#main').innerHTML='<p class="red">Impossible de charger le wiki depuis Supabase : '+esc(e.message||e)+'</p>'});
-
+document.addEventListener('DOMContentLoaded',()=>init().catch(e=>{$('#main').innerHTML='<p class="red">Impossible de charger le wiki depuis Supabase : '+esc(e.message||e)+'</p>'}));
