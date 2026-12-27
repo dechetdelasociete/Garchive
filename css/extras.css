@@ -22,7 +22,6 @@ body.sk-boxless .tabs{background:transparent}
 #burger{display:none}
 body.sk-burger #burger{display:block;background:none;color:var(--txt);border:0;font-size:1.5rem}
 body.sk-burger:not(.menu-open) #side{display:none}
-body.sk-burger #members{display:none}
 body.sk-center #search{order:0;flex:1;justify-content:center}
 body.sk-center #brand{flex:0 1 auto}
 body.sk-center #search input{width:min(400px,100%)}
