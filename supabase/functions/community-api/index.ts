@@ -41,22 +41,12 @@ Deno.serve(async (req) => {
       const enabled = module === 'games' ? community.gamesEnabled !== false : community.pdEnabled !== false
       const isPublic = module === 'games' ? community.gamesPublic !== false : community.pdPublic !== false
       const roleList = module === 'games' ? community.gamesRoles : community.pdRoles
-      return isAdmin || (enabled && (isPublic || (Array.isArray(roleList) && roleList.includes(wikiUser.role))))
+      return isAdmin || (enabled && (isPublic || (Array.isArray(roleList) && roleList.includes(wikiUser.role || ''))))
     }
 
     const body = await req.json()
     const action = String(body.action || '')
     const fail = (message: string, status = 400) => json({ error: message }, status)
-    const ensureProfile = async (id: string) => {
-      const { error } = await admin.from('community_profiles').upsert({ user_id: id }, { onConflict: 'user_id', ignoreDuplicates: true })
-      if (error) throw error
-    }
-    const profileRows = async (ids: string[]) => {
-      if (!ids.length) return []
-      const { data, error } = await admin.from('community_profiles').select('*').in('user_id', ids)
-      if (error) throw error
-      return data || []
-    }
     const namesFor = async (ids: string[]) => {
       const unique = [...new Set(ids)]
       if (!unique.length) return {}
@@ -188,7 +178,7 @@ Deno.serve(async (req) => {
       if (match.status !== 'active') return json({ moves: [], version: match.version })
       const chess = new Chess(match.fen)
       if ((chess.turn() === 'w' ? match.white_user : match.black_user) !== userId) return json({ moves: [], version: match.version })
-      return json({ moves: chess.moves({ square: String(body.square || ''), verbose: true }).map((m: any) => ({ to: m.to, promotion: m.promotion })), version: match.version })
+      return json({ moves: chess.moves({ square: String(body.square || '') as any, verbose: true }).map((m: any) => ({ to: m.to, promotion: m.promotion })), version: match.version })
     }
 
     if (action === 'move') {
@@ -201,7 +191,7 @@ Deno.serve(async (req) => {
       const turnUser = chess.turn() === 'w' ? match.white_user : match.black_user
       if (turnUser !== userId) return fail('Ce n’est pas ton tour.', 403)
       let moved: any
-      try { moved = chess.move({ from: String(body.from), to: String(body.to), promotion: body.promotion || 'q' }) }
+      try { moved = chess.move({ from: String(body.from) as any, to: String(body.to) as any, promotion: body.promotion || 'q' }) }
       catch { return fail('Déplacement illégal.', 400) }
       if (!moved) return fail('Déplacement illégal.', 400)
       const finished = chess.isGameOver()
