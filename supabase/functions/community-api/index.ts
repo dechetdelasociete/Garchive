@@ -132,28 +132,12 @@ Deno.serve(async (req) => {
 
     if (action === 'resolve_poll') {
       if (!isAdmin) return fail('Seuls les administrateurs peuvent déclarer le résultat.', 403)
-      const { data: poll, error: pollError } = await admin.from('community_polls').select('*').eq('id', body.poll_id).maybeSingle()
-      if (pollError) throw pollError
-      if (!poll || poll.status !== 'open') return fail('Proposition introuvable ou déjà terminée.', 409)
-      const winner = (poll.options as any[]).find(o => o.id === body.option_id)
-      if (!winner) return fail('Option gagnante invalide.')
-      const { data: changed, error } = await admin.from('community_polls').update({
-        status: 'closed', winner_option_id: winner.id, resolved_at: new Date().toISOString(),
-      }).eq('id', poll.id).eq('status', 'open').select().maybeSingle()
-      if (error) throw error
-      if (!changed) return fail('Le résultat a déjà été déclaré.', 409)
-      const { data: winners, error: voteError } = await admin.from('community_votes')
-        .select('user_id').eq('poll_id', poll.id).eq('option_id', winner.id)
-      if (voteError) throw voteError
-      for (const row of winners || []) {
-        await ensureProfile(row.user_id)
-        const { error: bestError } = await admin.from('community_profiles').update({
-          best_prediction: { poll_id: poll.id, title: poll.title, option: winner.label, resolved_at: new Date().toISOString() },
-          updated_at: new Date().toISOString(),
-        }).eq('user_id', row.user_id)
-        if (bestError) throw bestError
-      }
-      return json({ ok: true, winners: (winners || []).length })
+      const { data: winners, error } = await admin.rpc('community_resolve_poll', {
+        p_poll_id: body.poll_id,
+        p_option_id: body.option_id,
+      })
+      if (error) return fail(error.message || 'Impossible de déclarer ce résultat.', 409)
+      return json({ ok: true, winners })
     }
 
     if (action === 'invite_chess') {
@@ -228,14 +212,16 @@ Deno.serve(async (req) => {
         updated_at: new Date().toISOString(),
       }
       if (finished) Object.assign(patch, { status: 'finished', winner_user: winnerId, result, finished_at: new Date().toISOString() })
-      const { data: updated, error: updateError } = await admin.from('community_chess_matches')
-        .update(patch).eq('id', match.id).eq('version', match.version).eq('status', 'active').select().maybeSingle()
-      if (updateError) throw updateError
-      if (!updated) return fail('La partie vient de changer sur un autre appareil. Recharge et réessaie.', 409)
-      if (winnerId) {
-        const { error: eloError } = await admin.rpc('community_award_elo', { p_user_id: winnerId })
-        if (eloError) throw eloError
-      }
+      const { data: updated, error: updateError } = await admin.rpc('community_commit_chess_state', {
+        p_match_id: match.id,
+        p_expected_version: match.version,
+        p_fen: chess.fen(),
+        p_pgn: chess.pgn(),
+        p_finished: finished,
+        p_winner: winnerId,
+        p_result: result,
+      })
+      if (updateError) return fail(updateError.message || 'La partie vient de changer sur un autre appareil.', 409)
       return json({ match: updated, move: moved.san })
     }
 
@@ -246,14 +232,16 @@ Deno.serve(async (req) => {
       if (!match || ![match.white_user, match.black_user].includes(userId)) return fail('Partie introuvable.', 404)
       if (match.status !== 'active') return fail('Cette partie est terminée.', 409)
       const winnerId = match.white_user === userId ? match.black_user : match.white_user
-      const { data: updated, error: updateError } = await admin.from('community_chess_matches').update({
-        status: 'finished', winner_user: winnerId, result: winnerId === match.white_user ? '1-0' : '0-1',
-        version: match.version + 1, finished_at: new Date().toISOString(), updated_at: new Date().toISOString(),
-      }).eq('id', match.id).eq('version', match.version).eq('status', 'active').select().maybeSingle()
-      if (updateError) throw updateError
-      if (!updated) return fail('La partie vient de changer sur un autre appareil.', 409)
-      const { error: eloError } = await admin.rpc('community_award_elo', { p_user_id: winnerId })
-      if (eloError) throw eloError
+      const { data: updated, error: updateError } = await admin.rpc('community_commit_chess_state', {
+        p_match_id: match.id,
+        p_expected_version: match.version,
+        p_fen: match.fen,
+        p_pgn: match.pgn,
+        p_finished: true,
+        p_winner: winnerId,
+        p_result: winnerId === match.white_user ? '1-0' : '0-1',
+      })
+      if (updateError) return fail(updateError.message || 'La partie vient de changer sur un autre appareil.', 409)
       return json({ match: updated })
     }
 
