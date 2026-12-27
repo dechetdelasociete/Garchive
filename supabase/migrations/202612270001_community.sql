@@ -1,0 +1,116 @@
+-- Garchive Community v1
+-- Exécuter ce fichier dans Supabase > SQL Editor avant de déployer community-api.
+create extension if not exists pgcrypto;
+
+create table if not exists public.community_profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  chess_elo integer not null default 1000 check (chess_elo >= 0),
+  best_prediction jsonb,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.community_polls (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (char_length(title) between 3 and 180),
+  options jsonb not null check (jsonb_typeof(options) = 'array'),
+  author_id uuid not null references auth.users(id) on delete cascade,
+  status text not null default 'open' check (status in ('open','closed')),
+  winner_option_id text,
+  created_at timestamptz not null default now(),
+  resolved_at timestamptz
+);
+
+create table if not exists public.community_votes (
+  poll_id uuid not null references public.community_polls(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  option_id text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (poll_id, user_id)
+);
+
+create table if not exists public.community_chess_invites (
+  id uuid primary key default gen_random_uuid(),
+  from_user uuid not null references auth.users(id) on delete cascade,
+  to_user uuid not null references auth.users(id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending','accepted','declined')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (from_user <> to_user)
+);
+
+create table if not exists public.community_chess_matches (
+  id uuid primary key default gen_random_uuid(),
+  white_user uuid not null references auth.users(id) on delete cascade,
+  black_user uuid not null references auth.users(id) on delete cascade,
+  fen text not null,
+  pgn text not null default '',
+  status text not null default 'active' check (status in ('active','finished')),
+  winner_user uuid references auth.users(id) on delete set null,
+  result text,
+  version integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  finished_at timestamptz,
+  check (white_user <> black_user)
+);
+
+create index if not exists community_polls_status_created on public.community_polls(status, created_at desc);
+create index if not exists community_votes_poll on public.community_votes(poll_id);
+create index if not exists community_invites_to_status on public.community_chess_invites(to_user, status, created_at desc);
+create index if not exists community_matches_white on public.community_chess_matches(white_user, created_at desc);
+create index if not exists community_matches_black on public.community_chess_matches(black_user, created_at desc);
+
+alter table public.community_profiles enable row level security;
+alter table public.community_polls enable row level security;
+alter table public.community_votes enable row level security;
+alter table public.community_chess_invites enable row level security;
+alter table public.community_chess_matches enable row level security;
+
+drop policy if exists "community profiles readable by members" on public.community_profiles;
+create policy "community profiles readable by members" on public.community_profiles
+  for select to authenticated using (true);
+
+drop policy if exists "community polls readable by members" on public.community_polls;
+create policy "community polls readable by members" on public.community_polls
+  for select to authenticated using (true);
+
+drop policy if exists "community votes readable by members" on public.community_votes;
+create policy "community votes readable by members" on public.community_votes
+  for select to authenticated using (true);
+
+drop policy if exists "community invites readable by participants" on public.community_chess_invites;
+create policy "community invites readable by participants" on public.community_chess_invites
+  for select to authenticated using (auth.uid() = from_user or auth.uid() = to_user);
+
+drop policy if exists "community matches readable by players" on public.community_chess_matches;
+create policy "community matches readable by players" on public.community_chess_matches
+  for select to authenticated using (auth.uid() = white_user or auth.uid() = black_user);
+
+-- Aucune politique d'écriture pour authenticated : toutes les mutations passent
+-- par l'Edge Function community-api, qui vérifie l'identité, les rôles et les règles.
+do $$
+begin
+  alter publication supabase_realtime add table public.community_profiles;
+exception when duplicate_object then null;
+end $$;
+do $$
+begin
+  alter publication supabase_realtime add table public.community_polls;
+exception when duplicate_object then null;
+end $$;
+do $$
+begin
+  alter publication supabase_realtime add table public.community_votes;
+exception when duplicate_object then null;
+end $$;
+do $$
+begin
+  alter publication supabase_realtime add table public.community_chess_invites;
+exception when duplicate_object then null;
+end $$;
+do $$
+begin
+  alter publication supabase_realtime add table public.community_chess_matches;
+exception when duplicate_object then null;
+end $$;
