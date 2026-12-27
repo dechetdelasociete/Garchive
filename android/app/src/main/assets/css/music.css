@@ -1,0 +1,72 @@
+#musicToggle{position:fixed;left:12px;top:104px;z-index:950;border-radius:12px;padding:.72rem .9rem;font-size:1.35rem;box-shadow:3px 4px 14px #0005;background:#171719;color:#fff;border:1px solid #444}
+#musicDrawer{position:fixed;inset:0;z-index:960;background:#09090b;color:#f5f5f5;overflow:auto;padding:0;}
+#musicDrawer[hidden],#musicPlayer[hidden],#musicToggle[hidden]{display:none!important}
+#musicDrawerContent{min-height:100vh;display:grid;grid-template-columns:270px minmax(0,1fr);background:#09090b;color:#f5f5f5;font-family:Arial,sans-serif}
+.music-sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:#111113;border-right:1px solid #303034;padding:22px 14px}
+.music-brand{font-family:Georgia,serif;font-weight:900;font-size:28px;text-align:center;padding:12px 0 25px;border-bottom:1px solid #303034;margin-bottom:20px}
+.music-side-label{color:#999;font-size:13px;margin:22px 12px 8px}
+.music-side-item{display:block;width:100%;text-align:left;background:transparent;color:#aaa;border:0;padding:12px;border-radius:8px;font-size:15px;cursor:pointer}
+.music-side-item.active,.music-side-item:hover{background:#242427;color:#fff}
+.music-main{padding:34px clamp(18px,3vw,54px);min-width:0}
+.music-mainhead{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #242427;padding-bottom:16px;margin-bottom:26px}
+.music-mainhead h1{font-family:Georgia,serif;font-size:36px;margin:0}
+.music-toolbar{display:grid;grid-template-columns:minmax(180px,1fr) 220px auto;gap:12px;margin-bottom:28px}
+.music-toolbar input,.music-form input,.music-form textarea{width:100%;background:#111113;color:#eee;border:1px solid #555;border-radius:7px;padding:12px;font:inherit}
+.music-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:18px}
+.music-album{min-width:0;border:1px solid #29292d;background:#111113;border-radius:8px;padding:12px;cursor:pointer;text-align:left;color:#fff;transition:.15s}
+.music-album:hover{background:#1b1b1f;transform:translateY(-2px);border-color:#666}
+.music-album img,.music-cover-placeholder{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;display:grid;place-items:center;background:linear-gradient(135deg,#333,#111);color:white;font-size:2rem}
+.music-album b{display:block;overflow:hidden;text-overflow:ellipsis;margin-top:12px;line-height:1.35}.music-album small{display:block;color:#aaa;margin-top:7px}
+.music-detail{display:grid;grid-template-columns:minmax(230px,330px) minmax(0,1fr);gap:38px;align-items:start;padding-top:12px}
+.music-detail-art{min-width:0}.music-detail-art>img,.music-detail-cover{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;background:#19191c}
+.music-detail-art h1{font:900 clamp(32px,4vw,56px)/1.08 Georgia,serif;margin:26px 0 12px;overflow-wrap:anywhere}
+.music-detail-art p{color:#aaa}.music-detail-list h2{font: bold 26px Georgia,serif;border-bottom:1px solid #29292d;padding-bottom:16px}
+.music-track{display:flex;align-items:center;gap:14px;padding:13px 10px;border-bottom:1px solid #242427;color:#aaa}
+.music-track:hover,.music-track.active{background:#17171a;color:#fff}.music-track .mt-play{flex:1;min-width:0;text-align:left;background:transparent;color:inherit;padding:4px;border:0;cursor:pointer;font-size:15px}.music-track .mt-play small{display:block;color:#888;margin:4px 0 0}.music-track.active .mt-play{color:#fff;font-weight:700}
+.music-like{background:transparent!important;border:1px solid #444!important;color:#aaa!important;border-radius:8px;padding:7px 10px;cursor:pointer}.music-like.liked{color:#ff5364!important;border-color:#ff5364!important;background:rgba(255,83,100,.13)!important;box-shadow:0 0 0 1px rgba(255,83,100,.12),0 0 12px rgba(255,83,100,.12)}.music-like{transition:background .15s ease,color .15s ease,border-color .15s ease}.music-like.liked{font-weight:800}.music-metrics{display:flex;gap:14px;flex-wrap:wrap;color:#aaa;font-size:13px;margin:12px 0}.music-metrics b{color:#fff}.music-statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}.music-stat{background:#151518;border:1px solid #303036;border-radius:10px;padding:16px}.music-stat strong{display:block;font-size:25px;color:#fff}.music-stat span{font-size:12px;color:#aaa}.music-section-title{font: bold 24px Georgia,serif;margin:26px 0 12px;border-bottom:1px solid #29292d;padding-bottom:10px}
+.music-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.music-actions button,.music-toolbar button,.music-mainhead button,.music-form button{background:#202024;color:#fff;border:1px solid #45454b;border-radius:7px;padding:10px 14px;cursor:pointer}.music-actions .primary,.music-form .primary{background:#d9232e;border-color:#d9232e}
+.music-form{max-width:760px;background:#121215;border:1px solid #333;border-radius:12px;padding:22px}.music-form label{display:block;color:#bbb;font-size:13px;margin:14px 0 6px}.music-form textarea{min-height:85px}.music-file-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.music-form input[type=file]{padding:9px}.music-form .form-actions{display:flex;gap:10px;margin-top:20px}
+#musicPlayer{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:980;width:min(850px,calc(100vw - 24px));display:flex;align-items:center;gap:.75rem;padding:.65rem .8rem;border:1px solid #45454b;border-radius:12px;background:#171719;color:#fff;box-shadow:0 8px 30px #000b}
+.mp-cover{width:48px;height:48px;flex:none;border-radius:6px;display:grid;place-items:center;background:#29292d;overflow:hidden;font-size:1.5rem}.mp-cover img{width:100%;height:100%;object-fit:cover}.mp-info{min-width:0;flex:1}.mp-info b,.mp-info small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mp-info small{opacity:.7;font-size:.78rem}.mp-times{display:flex;align-items:center;gap:.4rem;font-size:.72rem;opacity:.8}.mp-times input{min-width:40px;flex:1;height:14px}.mp-controls{display:flex;align-items:center;gap:.25rem}.mp-controls button{padding:.35rem .55rem;white-space:nowrap}.mp-volume{display:flex;align-items:center;gap:.3rem;width:100px}.mp-volume input{width:100%;min-width:0}#musicPlayer audio{display:none}
+@media(max-width:760px){#musicDrawerContent{grid-template-columns:1fr}.music-sidebar{position:relative;height:auto;padding:10px}.music-brand{font-size:21px;padding:6px;margin:0}.music-side-label{display:none}.music-side-item{display:inline-block;width:auto;padding:8px 10px}.music-main{padding:22px 14px}.music-toolbar{grid-template-columns:1fr}.music-detail{grid-template-columns:1fr;gap:18px}.music-detail-art{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center}.music-detail-art>img,.music-detail-cover{grid-row:span 2;width:110px}.music-detail-art h1{font-size:27px;margin:0}.music-detail-art p{margin:0}.music-mainhead h1{font-size:28px}}
+@media(max-width:620px){#musicPlayer{gap:.35rem;padding:.45rem}.mp-cover{width:38px;height:38px}.mp-volume{width:55px}.mp-controls button{padding:.3rem}.mp-times{gap:.2rem;font-size:.65rem}#mpStop{padding:.3rem .45rem}}
+/* Raccourcis Musique / Bibliothèque / GangHub : centrés dans la zone haute du bandeau.
+   Pour les déplacer, modifier top ; pour changer leur taille, modifier -- les dimensions width/height ci-dessous. */
+#gangDock{position:fixed;top:8px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);z-index:970;display:flex;flex-direction:row;gap:9px;width:max-content;max-width:calc(100% - 24px);align-items:center;justify-content:center}#gangDock button{position:relative;display:block;flex:0 0 58px;width:58px;min-width:58px;max-width:58px;height:58px;box-sizing:border-box;aspect-ratio:1;padding:0;overflow:hidden;border:1px solid #444;border-radius:10px;background:#171719;color:#fff;box-shadow:3px 4px 14px #0005;font-weight:700;cursor:pointer;text-align:center}#gangDock button:hover{border-color:#aaa;transform:translateY(-2px)}#gangDock button[hidden]{display:none!important}#gangDock .dock-img{display:block;width:100%;height:100%;object-fit:cover}#gangDock .dock-img:not([src]),#gangDock .dock-img[src='']{display:none}#gangDock .dock-label{position:absolute;left:0;right:0;bottom:0;display:block;box-sizing:border-box;width:100%;max-width:100%;padding:5px 2px;background:linear-gradient(transparent,rgba(0,0,0,.88));color:#fff;font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;text-shadow:0 1px 3px #000;pointer-events:none}#musicToggle{position:static!important;font-size:15px!important}#gangModule{position:fixed;inset:0;z-index:960;background:#09090b;color:#f5f5f5;overflow:auto;padding:28px;box-sizing:border-box;font-family:Arial,sans-serif}#gangModule[hidden]{display:none!important}#gangModuleContent{max-width:1180px;margin:auto}#gangModule h1{font:700 32px Georgia,serif}#gangModule .gm-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #333;padding-bottom:15px}#gangModule button,#gangModule select,#gangModule input{background:#202024;color:#fff;border:1px solid #555;border-radius:7px;padding:9px}#gangModule .gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:20px}#gangModule .gm-card{background:#151518;border:1px solid #333;border-radius:9px;padding:14px;color:#eee;text-align:left;min-width:0}#gangModule iframe.gm-reader{width:100%;height:72vh;border:1px solid #444;background:white;border-radius:8px}#gangModule .gm-text{white-space:pre-wrap;background:#f7f7f7;color:#222;padding:22px;min-height:60vh;border-radius:8px;line-height:1.6;overflow:auto}#gangModule .gm-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}#gangModule .gm-game{width:100%;height:75vh;background:#fff;border:0;border-radius:8px}
+#gangModule .gh-shell{background:var(--gh-bg);color:var(--gh-text);padding:16px;border-radius:14px;min-height:75vh}
+#gangModule .gh-shell .gm-head{border-color:#ffffff22}
+#gangModule .gh-shell .gm-head h1{font-size:clamp(23px,3vw,34px);margin:8px 0}
+#gangModule .gh-nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 20px;border-bottom:1px solid #ffffff24;padding-bottom:12px}
+#gangModule .gh-nav button{background:var(--gh-button);border-color:#ffffff25}
+#gangModule .gh-nav button:hover,#gangModule .gh-toolbar button:hover{border-color:var(--gh-primary)}
+#gangModule .gh-toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0 20px}
+#gangModule .gh-toolbar input{flex:1;min-width:190px}
+#gangModule .gh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--gh-card)),1fr));gap:20px}
+#gangModule .gh-video-card{min-width:0}#gangModule .gh-video-id{display:block;font-size:11px;opacity:.72;margin-top:3px;overflow-wrap:anywhere}#gangModule .gh-video-id code{user-select:text}#gangModule .gh-card{display:block;width:100%;padding:0;overflow:hidden;text-align:left;background:transparent;border:0;border-radius:10px;color:var(--gh-text);min-width:0}#gangModule .gh-video-actions{display:flex;gap:6px;margin-top:3px}#gangModule .gh-video-actions button{font-size:11px;padding:5px 8px}
+#gangModule .gh-thumb{aspect-ratio:16/9;background:#202024;border-radius:var(--gh-thumb);display:grid;place-items:center;overflow:hidden;color:var(--gh-primary);font-size:34px}
+#gangModule .gh-thumb img{width:100%;height:100%;object-fit:cover}
+#gangModule .gh-info{padding:9px 2px;display:grid;gap:5px}
+#gangModule .gh-info b{font-size:15px;line-height:1.35}
+#gangModule .gh-info small,#gangModule .gh-info p{color:color-mix(in srgb,var(--gh-text) 68%,transparent);margin:0;font-size:12px}
+#gangModule .gh-info p{font-size:13px;line-height:1.4}
+#gangModule .gh-empty{padding:22px;color:#aaa}
+#gangModule .gh-player{margin:24px 0;padding:14px;background:#000;border:1px solid #ffffff24;border-radius:12px}
+#gangModule .gh-player-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+#gangModule .gh-player iframe{width:100%;height:min(68vh,720px);border:0;background:#000;border-radius:8px}
+#gangModule .gh-player video{width:100%;max-height:70vh;background:#000}
+#gangModule .gh-player p{font-size:12px;color:#aaa}
+#gangModule .gh-row{display:flex;gap:8px;align-items:center;margin:8px 0;padding:9px;background:#ffffff0b;border-radius:9px}
+#gangModule .gh-row>button:first-child{flex:1;text-align:left}
+#gangModule .gh-row small{display:block;color:#aaa}
+#gangModule .gh-channels{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+#gangModule .gh-channel{padding:0;overflow:hidden;text-align:left;background:#ffffff0b}
+#gangModule .gh-banner{display:block;width:100%;height:90px;object-fit:cover;background:#27272c}
+#gangModule .gh-channel>span{display:grid;grid-template-columns:48px 1fr;gap:4px 10px;padding:12px;align-items:center}
+#gangModule .gh-avatar{grid-row:span 2;width:44px;height:44px;border-radius:50%;object-fit:cover;background:#38383d;display:grid;place-items:center}
+#gangModule .gh-channel small{grid-column:2;color:#aaa}
+#gangModule .gh-channel-banner img{width:100%;max-height:170px;object-fit:cover;border-radius:9px}
+#gangModule .gh-detail{margin:18px 0}
+@media(max-width:760px){#gangModule .gh-shell{padding:9px}#gangModule .gh-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#gangModule .gh-player iframe{height:48vh}#gangModule .gh-row{flex-wrap:wrap}#gangModule .gh-row>button:first-child{min-width:100%}}
+/* Sur mobile, les trois raccourcis restent au milieu du bandeau et deviennent plus compacts. */
+@media(max-width:760px){#top{padding-top:64px}#gangDock{top:6px;gap:6px;max-width:calc(100% - 16px)}#gangDock button{flex:0 0 46px;width:46px;min-width:46px;max-width:46px;height:46px;font-size:9px;border-radius:8px}#gangDock .dock-label{font-size:8px;padding:3px 1px}#gangModule{padding:14px}}
+@media(max-width:390px){.mp-volume{display:none}.mp-info b{font-size:.82rem}}

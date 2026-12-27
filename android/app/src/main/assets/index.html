@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil</title>
+<meta name="theme-color" content="#3366cc">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>   <!-- bibliothèque Supabase -->
+<link rel="stylesheet" href="css/base.css">
+
+<link rel="stylesheet" href="css/music.css">
+<link rel="stylesheet" href="css/extras.css">
+<link rel="preconnect" href="https://lwlknkypyaaxvvhrxiss.supabase.co">
+
+<style id="ccss"></style>
+</head>
+<body class="front">
+<div id="auth" hidden></div>
+<div id="bgdim"></div>
+<div id="notice" hidden></div>
+<div id="top">
+  <a id="logo" href="#/"></a>
+  <div id="brand"><b id="wname"></b><small id="wtag"></small></div>
+  <button class="sec" id="dk" title="Mode sombre / clair">🌙</button>
+  <span id="me"></span>
+  <form id="search"><input type="text" id="q" placeholder="Rechercher…"><button>OK</button></form>
+</div>
+<div id="layout">
+  <nav id="side">
+    <h4>Navigation</h4>
+    <a href="#/" id="homeLink">Accueil</a>
+    <a href="#/special/recent">Modifications récentes</a>
+    <a href="#/special/all">All</a>
+    <a href="#/special/random">Random</a>
+    <a href="#/messages" id="msgLink">Chaturbate</a>
+    <a href="#/special/new" data-perm="edit">Créer une page</a>
+    <div id="sideCustom"></div>
+    <h4>Outils</h4>
+    <a href="#/special/upload" data-perm="upload">Fichiers (images, audio, vidéo)</a>
+    <a href="#/special/wanted">Pages demandées</a>
+    <a href="#/special/settings" data-perm="settings">Paramètres du wiki</a>
+    <a href="#/special/roles" data-perm="roles">Rôles et membres</a>
+    <a href="#" data-perm="backup" id="exph"><b>Exporter en fichier HTML à partager</b></a>
+    <a href="#" data-perm="backup" id="exp">Exporter (sauvegarde .json)</a>
+    <a href="#" data-perm="backup" id="mrg"><b>Fusionner des sauvegardes (.json)</b></a>
+    <a href="#" data-perm="backup" id="imp">Restaurer une sauvegarde (remplace tout)</a>
+    <input type="file" id="impfile" accept=".json,.html,.htm" hidden>
+  </nav>
+  <main id="main">Si tu vois sa c que sa marchera probablement pas…</main>
+  <aside id="members"></aside>
+</div>
+<div id="footer"></div>
+<aside id="siteStats" aria-label="Statistiques du wiki"><div class="sst-head"><b>📊 Tableau de bord</b><button type="button" id="sstToggle" aria-label="Réduire">−</button></div><div id="sstBody"></div></aside>
+<button id="scr" hidden></button>
+<div id="scrOv" hidden></div>
+<div id="gangDock"><button id="musicToggle" type="button" title="Ouvrir la musique" hidden><img class="dock-img" alt=""><span class="dock-label">♫ Musique</span></button><button id="libraryToggle" type="button" hidden><img class="dock-img" alt=""><span class="dock-label">▤ Bibliothèque</span></button><button id="ganghubToggle" type="button" hidden><img class="dock-img" alt=""><span class="dock-label">▶ GangHub</span></button></div>
+<aside id="musicDrawer" hidden><div id="musicDrawerContent"></div></aside><aside id="gangModule" hidden><div id="gangModuleContent"></div></aside>
+<section id="musicPlayer" hidden aria-label="Lecteur audio">
+  <div class="mp-cover" id="mpCover">♫</div>
+  <div class="mp-info"><b id="mpTitle">Aucune lecture</b><small id="mpAlbum">Choisis un album</small><div class="mp-times"><span id="mpCurrent">0:00</span><input id="mpSeek" type="range" min="0" max="1000" value="0"><span id="mpDuration">0:00</span></div></div>
+  <div class="mp-controls"><button type="button" class="sec" id="mpPrev" title="Précédent">|◀</button><button type="button" id="mpPlay" title="Lecture / pause">▶</button><button type="button" class="sec" id="mpNext" title="Suivant">▶|</button></div>
+  <div class="mp-volume"><span>🔊</span><input id="mpVolume" type="range" min="0" max="1" step="0.01" value="0.8"></div>
+  <button type="button" class="sec" id="mpStop" title="Arrêter">■</button>
+  <audio id="musicAudio" preload="metadata"></audio>
+</section>
+
+<script id="embedded" type="application/json"></script>
+<script src="js/app.js"></script>
+<script src="js/extras.js"></script>
+</body>
+</html>
