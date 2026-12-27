@@ -58,6 +58,7 @@ create table if not exists public.community_chess_matches (
 create index if not exists community_polls_status_created on public.community_polls(status, created_at desc);
 create index if not exists community_votes_poll on public.community_votes(poll_id);
 create index if not exists community_invites_to_status on public.community_chess_invites(to_user, status, created_at desc);
+create unique index if not exists community_invites_unique_pending on public.community_chess_invites(from_user, to_user) where status = 'pending';
 create index if not exists community_matches_white on public.community_chess_matches(white_user, created_at desc);
 create index if not exists community_matches_black on public.community_chess_matches(black_user, created_at desc);
 
