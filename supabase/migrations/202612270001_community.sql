@@ -145,3 +145,98 @@ $$;
 
 revoke all on function public.community_award_elo(uuid) from public, anon, authenticated;
 grant execute on function public.community_award_elo(uuid) to service_role;
+
+
+-- Résolution d'une proposition et attribution de "Mon meilleur pari" dans
+-- une seule transaction PostgreSQL.
+create or replace function public.community_resolve_poll(p_poll_id uuid, p_option_id text)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  poll_row public.community_polls%rowtype;
+  winner_label text;
+  winner_count integer;
+begin
+  select * into poll_row
+  from public.community_polls
+  where id = p_poll_id and status = 'open'
+  for update;
+  if not found then
+    raise exception 'Proposition introuvable ou déjà terminée.';
+  end if;
+
+  select option_row->>'label' into winner_label
+  from jsonb_array_elements(poll_row.options) as option_row
+  where option_row->>'id' = p_option_id;
+  if winner_label is null then
+    raise exception 'Option gagnante invalide.';
+  end if;
+
+  update public.community_polls
+  set status = 'closed', winner_option_id = p_option_id, resolved_at = now()
+  where id = p_poll_id;
+
+  insert into public.community_profiles(user_id, best_prediction, updated_at)
+  select v.user_id,
+         jsonb_build_object('poll_id', p_poll_id, 'title', poll_row.title, 'option', winner_label, 'resolved_at', now()),
+         now()
+  from public.community_votes v
+  where v.poll_id = p_poll_id and v.option_id = p_option_id
+  on conflict (user_id) do update
+    set best_prediction = excluded.best_prediction,
+        updated_at = excluded.updated_at;
+  get diagnostics winner_count = row_count;
+  return winner_count;
+end;
+$$;
+
+revoke all on function public.community_resolve_poll(uuid, text) from public, anon, authenticated;
+grant execute on function public.community_resolve_poll(uuid, text) to service_role;
+
+-- Enregistre un coup validé par chess.js et crédite le gagnant atomiquement.
+create or replace function public.community_commit_chess_state(
+  p_match_id uuid,
+  p_expected_version integer,
+  p_fen text,
+  p_pgn text,
+  p_finished boolean,
+  p_winner uuid,
+  p_result text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  match_row public.community_chess_matches%rowtype;
+begin
+  update public.community_chess_matches
+  set fen = p_fen,
+      pgn = p_pgn,
+      version = version + 1,
+      status = case when p_finished then 'finished' else 'active' end,
+      winner_user = case when p_finished then p_winner else null end,
+      result = case when p_finished then p_result else null end,
+      finished_at = case when p_finished then now() else null end,
+      updated_at = now()
+  where id = p_match_id and version = p_expected_version and status = 'active'
+  returning * into match_row;
+
+  if not found then
+    raise exception 'STALE: la partie a changé sur un autre appareil.';
+  end if;
+
+  if p_winner is not null then
+    perform public.community_award_elo(p_winner);
+  end if;
+
+  return to_jsonb(match_row);
+end;
+$$;
+
+revoke all on function public.community_commit_chess_state(uuid, integer, text, text, boolean, uuid, text) from public, anon, authenticated;
+grant execute on function public.community_commit_chess_state(uuid, integer, text, text, boolean, uuid, text) to service_role;
