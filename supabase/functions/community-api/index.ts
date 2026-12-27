@@ -66,7 +66,13 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'state') {
-      await ensureProfile(userId)
+      const { data: allUsers, error: usersError } = await admin.from('store').select('key').eq('kind', 'user')
+      if (usersError) throw usersError
+      const profileSeeds = (allUsers || []).map((r: any) => ({ user_id: r.key }))
+      if (profileSeeds.length) {
+        const { error: seedError } = await admin.from('community_profiles').upsert(profileSeeds, { onConflict: 'user_id', ignoreDuplicates: true })
+        if (seedError) throw seedError
+      }
       const [pollsR, votesR, invitesR, matchesR, profilesR] = await Promise.all([
         admin.from('community_polls').select('*').order('created_at', { ascending: false }),
         admin.from('community_votes').select('*'),
@@ -138,11 +144,12 @@ Deno.serve(async (req) => {
         .select('user_id').eq('poll_id', poll.id).eq('option_id', winner.id)
       if (voteError) throw voteError
       for (const row of winners || []) {
-        await admin.from('community_profiles').upsert({
-          user_id: row.user_id,
+        await ensureProfile(row.user_id)
+        const { error: bestError } = await admin.from('community_profiles').update({
           best_prediction: { poll_id: poll.id, title: poll.title, option: winner.label, resolved_at: new Date().toISOString() },
           updated_at: new Date().toISOString(),
-        }, { onConflict: 'user_id' })
+        }).eq('user_id', row.user_id)
+        if (bestError) throw bestError
       }
       return json({ ok: true, winners: (winners || []).length })
     }
@@ -224,11 +231,7 @@ Deno.serve(async (req) => {
       if (updateError) throw updateError
       if (!updated) return fail('La partie vient de changer sur un autre appareil. Recharge et réessaie.', 409)
       if (winnerId) {
-        await ensureProfile(winnerId)
-        const { data: profile } = await admin.from('community_profiles').select('chess_elo').eq('user_id', winnerId).single()
-        const { error: eloError } = await admin.from('community_profiles').update({
-          chess_elo: (profile?.chess_elo || 1000) + 100, updated_at: new Date().toISOString(),
-        }).eq('user_id', winnerId)
+        const { error: eloError } = await admin.rpc('community_award_elo', { p_user_id: winnerId })
         if (eloError) throw eloError
       }
       return json({ match: updated, move: moved.san })
@@ -247,11 +250,7 @@ Deno.serve(async (req) => {
       }).eq('id', match.id).eq('version', match.version).eq('status', 'active').select().maybeSingle()
       if (updateError) throw updateError
       if (!updated) return fail('La partie vient de changer sur un autre appareil.', 409)
-      await ensureProfile(winnerId)
-      const { data: profile } = await admin.from('community_profiles').select('chess_elo').eq('user_id', winnerId).single()
-      const { error: eloError } = await admin.from('community_profiles').update({
-        chess_elo: (profile?.chess_elo || 1000) + 100, updated_at: new Date().toISOString(),
-      }).eq('user_id', winnerId)
+      const { error: eloError } = await admin.rpc('community_award_elo', { p_user_id: winnerId })
       if (eloError) throw eloError
       return json({ match: updated })
     }
