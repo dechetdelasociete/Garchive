@@ -1,13 +1,22 @@
-# Garchive Apk
+# Garchive sur Android
 
-Garchive a maitenant une app apk ddedier
+Le dossier `android/` contient une application Android native très légère qui affiche les fichiers web du wiki dans une WebView sécurisée. Les fichiers HTML/CSS/JS sont embarqués dans l'application ; Supabase et la bibliothèque Supabase JS restent des services distants et nécessitent Internet.
 
-Cette version est un apk non signée sa veut dire que android peux potentielement faire la geule
+## Générer l'APK
 
-## Important
+La compilation locale nécessite Android Studio / Android SDK, Java 17 et Gradle. Le moyen le plus simple est GitHub Actions :
 
-- Connexion Internet requise pour Supabase et les ressources CDN
-- Le sélecteur de fichiers Android est pris en charge pour les imports
-- Les liens externes s'ouvrent dans le navigateur (Oui se n'est plus juste une fenetre de mrd c une app dedier)
-- Les telechargement (notamment certains exports Blob) depende de WebView et il sont pas garantit
-- il n'y aurat surement jamais d'update pour l'apk (si cette version marche deja)
+1. Envoyer ce dépôt modifié sur GitHub.
+2. Ouvrir l'onglet **Actions** du dépôt.
+3. Lancer **Build Android APK** avec **Run workflow** (ou pousser un commit touchant `android/`).
+4. Ouvrir l'exécution terminée et télécharger l'artifact **Garchive-debug-apk**.
+5. Extraire `app-debug.apk` et l'installer sur Android. Autoriser l'installation depuis cette source si Android le demande.
+
+Cette version est une APK de débogage installable, non signée pour publication Play Store.
+
+## À savoir
+
+- Connexion Internet requise pour Supabase et les ressources CDN.
+- Le sélecteur de fichiers Android est pris en charge pour les imports.
+- Les liens externes s'ouvrent dans le navigateur.
+- Les téléchargements générés côté navigateur (notamment certains exports Blob) peuvent dépendre du comportement de WebView et ne sont pas garantis dans cette première version.
