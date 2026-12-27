@@ -73,11 +73,13 @@ Deno.serve(async (req) => {
         const { error: seedError } = await admin.from('community_profiles').upsert(profileSeeds, { onConflict: 'user_id', ignoreDuplicates: true })
         if (seedError) throw seedError
       }
+      const canPd = allowed('pd')
+      const canGames = allowed('games')
       const [pollsR, votesR, invitesR, matchesR, profilesR] = await Promise.all([
-        admin.from('community_polls').select('*').order('created_at', { ascending: false }),
-        admin.from('community_votes').select('*'),
-        admin.from('community_chess_invites').select('*').or('from_user.eq.' + userId + ',to_user.eq.' + userId).order('created_at', { ascending: false }),
-        admin.from('community_chess_matches').select('*').or('white_user.eq.' + userId + ',black_user.eq.' + userId).order('created_at', { ascending: false }),
+        canPd ? admin.from('community_polls').select('*').order('created_at', { ascending: false }) : Promise.resolve({ data: [], error: null }),
+        canPd ? admin.from('community_votes').select('*') : Promise.resolve({ data: [], error: null }),
+        canGames ? admin.from('community_chess_invites').select('*').or('from_user.eq.' + userId + ',to_user.eq.' + userId).order('created_at', { ascending: false }) : Promise.resolve({ data: [], error: null }),
+        canGames ? admin.from('community_chess_matches').select('*').or('white_user.eq.' + userId + ',black_user.eq.' + userId).order('created_at', { ascending: false }) : Promise.resolve({ data: [], error: null }),
         admin.from('community_profiles').select('*'),
       ])
       for (const r of [pollsR, votesR, invitesR, matchesR, profilesR]) if (r.error) throw r.error
