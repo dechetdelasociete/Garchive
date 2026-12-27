@@ -8,7 +8,7 @@ const data=()=>{db.settings.community=Object.assign({},defaults,db.settings.comm
 const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const meId=()=>uid;
 const meUser=()=>db?.auth?.users?.[uid];
-const isAdmin=()=>!!(meUser()&&meUser().role==='admin');
+const isAdmin=()=>!!(meUser()&&roleOf(meUser())?.admin);
 const persist=()=>{try{save()}catch(e){console.error(e)}};
 const go=(h)=>{location.hash='#/'+h};
 const users=()=>Object.entries(db.auth.users||{}).filter(([id,u])=>id!==uid&&u&&u.pseudo);
