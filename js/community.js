@@ -85,7 +85,7 @@ messagesPage=function(cid){
   document.querySelectorAll('#cm .msg').forEach((box,i)=>{
    const message=conv.msgs[i];if(!message||message.from===uid)return;
    const match=String(message.text||'').match(/invitation ([0-9a-f-]{36})/i);if(!match)return;
-   const id=match[1];if(box.querySelector('[data-community-invite]'))return;
+   const id=match[1],inviteState=(state&&state.invites||[]).find(v=>v.id===id);if(inviteState&&inviteState.status!=='pending')return;if(box.querySelector('[data-community-invite]'))return;
    const controls=document.createElement('div');controls.className='community-chat-invite';controls.dataset.communityInvite=id;
    const yes=document.createElement('button');yes.type='button';yes.textContent='Accepter la partie';
    const no=document.createElement('button');no.type='button';no.className='sec';no.textContent='Refuser';
