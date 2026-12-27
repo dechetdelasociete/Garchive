@@ -1,3 +1,4 @@
+
 /* Ajouts : façade, validation des comptes, thème et fluidité. Tout se règle dans « Paramètres du wiki » (admin). */
 const FRONT_DEF={on:true,brand:'Lumo',title:'La lampe qui suit votre journée',subtitle:'Une lumière douce le matin, chaude le soir.',
   text:'Réglage automatique de l’intensité\nMode lecture sans éblouissement\nSix semaines d’autonomie',cta:'Découvrir',secret:'Contact',
@@ -54,7 +55,7 @@ const WAIT='Ton compte est créé. Un admin doit le valider avant que tu puisses
 const REFUSED='Ta demande de compte a été refusée par un admin.';
 async function approvalStatus(){
   const r=await sb.rpc('my_approval');
-  if(r.error){if(r.error.code==='PGRST202')return 'approved';throw r.error}   // script SQL pas encore installé
+  if(r.error){if(r.error.code==='PGRST202')return 'approved';throw r.error}
   return r.data;
 }
 const basePseudoAuth=pseudoAuth;
@@ -70,7 +71,6 @@ gate=async function(){
     const s=(await sb.auth.getSession()).data.session;
     if(s){
       let st;try{st=await approvalStatus()}catch(e){uid=null;chrome();return authScreen('Impossible de vérifier le compte : '+(e.message||e))}
-      // pendant une inscription, c'est pseudoAuth ci-dessus qui affiche le message
       if(st!=='approved'){await sb.auth.signOut();uid=null;chrome();return authScreen(st==='rejected'?REFUSED:WAIT)}
     }
   }
@@ -116,10 +116,24 @@ setInterval(()=>{if(!document.hidden)refreshPending()},20000);
 const PLAIN={on:false,c:'#3366cc',link:'#3366cc',bg:'#f6f6f6',panel:'#ffffff',text:'#202122',header:'#ffffff',border:'#a2a9b1',line:'#3366cc',
   titleFont:'',bodyFont:'',lineW:1,boxW:1,radius:3,boxed:true,menu:'side',search:'right',tabs:'classic',appear:false,dock:'top',caps:false};
 const LOOKS={
-  'Violet nuit (comme la capture)':{on:true,c:'#7b2fa3',link:'#8e35b5',bg:'#080309',panel:'#080309',text:'#f2ecf5',header:'#080309',border:'#7b3fa0',line:'#7b4a9e',
-    titleFont:'DotGothic16',bodyFont:'"DejaVu Sans",Verdana,sans-serif',lineW:4,boxW:2,radius:2,boxed:false,menu:'burger',search:'center',tabs:'underline',appear:true,dock:'bottom',caps:false},
+  'Violet nuit (comme la capture)':{on:true,c:'#7b2fa3',link:'#8e35b5',bg:'#080309',panel:'#171020',text:'#f2ecf5',header:'#100a18',border:'#7b3fa0',line:'#7b4a9e',
+    titleFont:'DotGothic16',bodyFont:'"DejaVu Sans",Verdana,sans-serif',lineW:4,boxW:2,radius:2,boxed:false,menu:'side',search:'center',tabs:'underline',appear:true,dock:'bottom',caps:false},
   'Chronique de guerre':{on:true,c:'#c8572d',link:'#e09a80',bg:'#14130f',panel:'#211f1a',text:'#e8e2d3',header:'#1b1914',border:'#4d4636',line:'#c8572d',
-    titleFont:'Oswald',bodyFont:'',lineW:3,boxW:1,radius:3,boxed:true,menu:'side',search:'right',tabs:'classic',appear:false,dock:'top',caps:true},
+    titleFont:'Oswald',bodyFont:'',lineW:3,boxW:1,radius:3,boxed:true,menu:'side',search:'right',tabs:'classic',appear:true,dock:'top',caps:true},
+  'Bleu nuit':{on:true,c:'#3985db',link:'#70b7ff',bg:'#081321',panel:'#12243a',text:'#e6f1ff',header:'#0c1c30',border:'#31577e',line:'#3985db',
+    titleFont:'',bodyFont:'',lineW:2,boxW:1,radius:8,boxed:true,menu:'side',search:'right',tabs:'classic',appear:true,dock:'top',caps:false},
+  'Rouge sombre':{on:true,c:'#d94343',link:'#ff7777',bg:'#190b0b',panel:'#2b1515',text:'#ffeaea',header:'#210e0e',border:'#733333',line:'#d94343',
+    titleFont:'',bodyFont:'',lineW:2,boxW:1,radius:6,boxed:true,menu:'side',search:'right',tabs:'classic',appear:true,dock:'top',caps:false},
+  'Forêt':{on:true,c:'#299b68',link:'#62d69b',bg:'#091b13',panel:'#142c20',text:'#e3f7e9',header:'#102319',border:'#326a4b',line:'#299b68',
+    titleFont:'',bodyFont:'',lineW:2,boxW:1,radius:10,boxed:true,menu:'side',search:'right',tabs:'classic',appear:true,dock:'top',caps:false},
+  'Or royal':{on:true,c:'#c49a38',link:'#f0cc75',bg:'#17130b',panel:'#292114',text:'#fff4d8',header:'#201a10',border:'#80682e',line:'#c49a38',
+    titleFont:'',bodyFont:'Georgia,serif',lineW:2,boxW:1,radius:5,boxed:true,menu:'side',search:'center',tabs:'underline',appear:true,dock:'top',caps:false},
+  'Rose pastel':{on:true,c:'#d65b91',link:'#ed82b1',bg:'#fff0f6',panel:'#ffffff',text:'#432638',header:'#ffe0ed',border:'#e8a9c3',line:'#d65b91',
+    titleFont:'',bodyFont:'',lineW:1,boxW:1,radius:12,boxed:true,menu:'side',search:'right',tabs:'classic',appear:true,dock:'top',caps:false},
+  'Cyberpunk':{on:true,c:'#00e5ff',link:'#ff4fd8',bg:'#090817',panel:'#17142b',text:'#f5edff',header:'#100d22',border:'#744cff',line:'#00e5ff',
+    titleFont:'Press Start 2P',bodyFont:'',lineW:3,boxW:2,radius:3,boxed:true,menu:'side',search:'center',tabs:'underline',appear:true,dock:'bottom',caps:false},
+  'Blanc minimaliste':{on:true,c:'#333333',link:'#555555',bg:'#f5f5f5',panel:'#ffffff',text:'#222222',header:'#ffffff',border:'#dddddd',line:'#333333',
+    titleFont:'',bodyFont:'system-ui,sans-serif',lineW:1,boxW:1,radius:4,boxed:true,menu:'side',search:'right',tabs:'classic',appear:true,dock:'top',caps:false},
   'Apparence d’origine':PLAIN};
 const look=v=>{v=v||db.settings;return Object.assign({},PLAIN,v.look||(v.theme!==false?LOOKS['Chronique de guerre']:{}))};
 const visitor=()=>{try{return JSON.parse(store(localStorage,'look_visitor')||'{}')||{}}catch(e){return {}}};
@@ -135,13 +149,14 @@ function appearPanel(show){
   p.innerHTML=`<details ${innerWidth>1100?'open':''}><summary>Apparence</summary><b>Texte</b>${opt('size','small','Petit')}${opt('size','standard','Standard')}${opt('size','large','Grand')}<b>Largeur</b>${opt('width','normal','Standard')}${opt('width','wide','Large')}</details>`;
   p.onchange=e=>{const n=visitor();n[e.target.name.slice(3)]=e.target.value;store(localStorage,'look_visitor',JSON.stringify(n));applySettings()};
 }
+
 const baseApply=applySettings;
 applySettings=function(s){
   baseApply(s);
   const v=s||db.settings,k=look(v),B=document.body,r=document.documentElement.style;
   const col=x=>/^#[0-9a-f]{6}$/i.test(x)?x:'#888888';
   B.classList.toggle('skin',!!k.on);
-  for(const [cls,on] of Object.entries({'sk-boxless':!k.boxed,'sk-burger':k.menu==='burger','sk-center':k.search==='center','sk-tabs':k.tabs==='underline','sk-dock':k.dock==='bottom','sk-caps':k.caps,'sk-appear':k.appear}))B.classList.toggle(cls,!!k.on&&on);
+  for(const [cls,on] of Object.entries({'sk-boxless':!k.boxed,'sk-burger':k.menu==='burger','sk-center':k.search==='center','sk-tabs':k.tabs==='underline','sk-dock':k.dock==='bottom','sk-caps':k.caps,'sk-appear':true}))B.classList.toggle(cls,cls==='sk-appear' ? !!uid&&!frontShown : !!k.on&&on);
   B.classList.toggle('menu-open',menuOpen);
   if(k.on){
     for(const [n,x] of Object.entries({c:k.c,link:k.link,bg:k.bg,panel:k.panel,text:k.text,header:k.header,border:k.border,line:k.line}))r.setProperty('--sk-'+n,col(x));
@@ -155,7 +170,7 @@ applySettings=function(s){
     const size={small:13,large:18}[vis.size];if(size)r.setProperty('--fs',size+'px');
     if(vis.width==='wide')r.setProperty('--w','100%');
   }
-  appearPanel(k.on&&k.appear&&!!uid&&!frontShown);
+  appearPanel(!!uid&&!frontShown);
   let burger=$('#burger');
   if(!burger){burger=document.createElement('button');burger.id='burger';burger.type='button';burger.textContent='☰';burger.title='Menu';$('#top').prepend(burger);burger.onclick=()=>{menuOpen=!menuOpen;B.classList.toggle('menu-open',menuOpen)}}
   B.classList.toggle('fluide',v.smooth!==false);
