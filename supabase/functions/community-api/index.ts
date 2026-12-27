@@ -207,11 +207,6 @@ Deno.serve(async (req) => {
       const finished = chess.isGameOver()
       const winnerId = chess.isCheckmate() ? (chess.turn() === 'b' ? match.white_user : match.black_user) : null
       const result = chess.isCheckmate() ? (winnerId === match.white_user ? '1-0' : '0-1') : chess.isDraw() ? '1/2-1/2' : null
-      const patch: any = {
-        fen: chess.fen(), pgn: chess.pgn(), version: match.version + 1,
-        updated_at: new Date().toISOString(),
-      }
-      if (finished) Object.assign(patch, { status: 'finished', winner_user: winnerId, result, finished_at: new Date().toISOString() })
       const { data: updated, error: updateError } = await admin.rpc('community_commit_chess_state', {
         p_match_id: match.id,
         p_expected_version: match.version,
