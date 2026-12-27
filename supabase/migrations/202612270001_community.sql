@@ -168,9 +168,9 @@ begin
     raise exception 'Proposition introuvable ou déjà terminée.';
   end if;
 
-  select option_row->>'label' into winner_label
-  from jsonb_array_elements(poll_row.options) as option_row
-  where option_row->>'id' = p_option_id;
+  select opt.value->>'label' into winner_label
+  from jsonb_array_elements(poll_row.options) as opt(value)
+  where opt.value->>'id' = p_option_id;
   if winner_label is null then
     raise exception 'Option gagnante invalide.';
   end if;
