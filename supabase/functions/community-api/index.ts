@@ -40,7 +40,8 @@ Deno.serve(async (req) => {
     const allowed = (module: 'games' | 'pd') => {
       const enabled = module === 'games' ? community.gamesEnabled !== false : community.pdEnabled !== false
       const isPublic = module === 'games' ? community.gamesPublic !== false : community.pdPublic !== false
-      return isAdmin || (enabled && isPublic)
+      const roleList = module === 'games' ? community.gamesRoles : community.pdRoles
+      return isAdmin || (enabled && (isPublic || (Array.isArray(roleList) && roleList.includes(wikiUser.role))))
     }
 
     const body = await req.json()
@@ -77,6 +78,7 @@ Deno.serve(async (req) => {
       const votes = votesR.data || []
       const ids = [
         ...votes.map((v: any) => v.user_id),
+        ...(pollsR.data || []).map((p: any) => p.author_id),
         ...(invitesR.data || []).flatMap((v: any) => [v.from_user, v.to_user]),
         ...(matchesR.data || []).flatMap((m: any) => [m.white_user, m.black_user]),
         ...(profilesR.data || []).map((p: any) => p.user_id),
