@@ -29,6 +29,7 @@ La personnalisation avatar/bannière/bio/couleurs et la gestion des badges exist
 ## Sécurité et fonctionnement
 
 - Les mutations des tables communautaires n'ont pas de politiques d'écriture pour les clients authentifiés. Elles passent par `community-api`, qui vérifie la session, le rôle et les règles.
+- La fonction reconnaît un administrateur à partir du champ `role` de la ligne Garchive `store(kind='user', key=auth.uid())`. Il faut donc conserver une politique RLS stricte sur la table `store` : un membre ne doit jamais pouvoir modifier lui-même son rôle ou celui d'un autre membre.
 - PDMarket permet un vote par membre et par proposition ; un membre peut modifier son vote tant que la proposition est ouverte.
 - Seul un compte dont le rôle Garchive est `admin` peut déclarer le résultat.
 - Les coups d'échecs sont validés côté serveur avec chess.js. Les règles légales, échecs, mats, pat, roque, prise en passant et promotions sont prises en compte.
