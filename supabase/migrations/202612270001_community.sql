@@ -240,3 +240,41 @@ $$;
 
 revoke all on function public.community_commit_chess_state(uuid, integer, text, text, boolean, uuid, text) from public, anon, authenticated;
 grant execute on function public.community_commit_chess_state(uuid, integer, text, text, boolean, uuid, text) to service_role;
+
+
+-- Réponse à une invitation et création de partie dans une seule transaction.
+create or replace function public.community_respond_chess_invite(p_invite_id uuid, p_user_id uuid, p_accept boolean)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  invite_row public.community_chess_invites%rowtype;
+  match_row public.community_chess_matches%rowtype;
+begin
+  select * into invite_row
+  from public.community_chess_invites
+  where id = p_invite_id and to_user = p_user_id and status = 'pending'
+  for update;
+  if not found then
+    raise exception 'Invitation introuvable ou déjà traitée.';
+  end if;
+
+  update public.community_chess_invites
+  set status = case when p_accept then 'accepted' else 'declined' end,
+      updated_at = now()
+  where id = p_invite_id;
+
+  if p_accept then
+    insert into public.community_chess_matches(white_user, black_user, fen)
+    values (invite_row.from_user, invite_row.to_user, 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1')
+    returning * into match_row;
+    return jsonb_build_object('ok', true, 'match', to_jsonb(match_row));
+  end if;
+  return jsonb_build_object('ok', true, 'match', null);
+end;
+$$;
+
+revoke all on function public.community_respond_chess_invite(uuid, uuid, boolean) from public, anon, authenticated;
+grant execute on function public.community_respond_chess_invite(uuid, uuid, boolean) to service_role;
