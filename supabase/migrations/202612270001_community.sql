@@ -115,3 +115,26 @@ begin
   alter publication supabase_realtime add table public.community_chess_matches;
 exception when duplicate_object then null;
 end $$;
+
+-- Incrément atomique de l'ELO : évite de perdre des points si plusieurs parties
+-- se terminent presque en même temps pour le même membre.
+create or replace function public.community_award_elo(p_user_id uuid)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare new_elo integer;
+begin
+  insert into public.community_profiles(user_id, chess_elo, updated_at)
+  values (p_user_id, 1100, now())
+  on conflict (user_id) do update
+    set chess_elo = public.community_profiles.chess_elo + 100,
+        updated_at = now()
+  returning chess_elo into new_elo;
+  return new_elo;
+end;
+$$;
+
+revoke all on function public.community_award_elo(uuid) from public, anon, authenticated;
+grant execute on function public.community_award_elo(uuid) to service_role;
