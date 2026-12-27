@@ -149,25 +149,13 @@ Deno.serve(async (req) => {
 
     if (action === 'respond_invite') {
       if (!allowed('games')) return fail('Le module Jeux est désactivé ou réservé aux administrateurs.', 403)
-      const { data: invite, error: inviteError } = await admin.from('community_chess_invites')
-        .select('*').eq('id', body.invite_id).eq('to_user', userId).eq('status', 'pending').maybeSingle()
-      if (inviteError) throw inviteError
-      if (!invite) return fail('Invitation introuvable ou déjà traitée.', 409)
-      const status = body.accept ? 'accepted' : 'declined'
-      const { data: changed, error } = await admin.from('community_chess_invites').update({
-        status, updated_at: new Date().toISOString(),
-      }).eq('id', invite.id).eq('status', 'pending').select().maybeSingle()
-      if (error) throw error
-      if (!changed) return fail('Cette invitation vient d’être traitée.', 409)
-      let match = null
-      if (body.accept) {
-        const { data, error: matchError } = await admin.from('community_chess_matches').insert({
-          white_user: invite.from_user, black_user: invite.to_user, fen: initialFen,
-        }).select().single()
-        if (matchError) throw matchError
-        match = data
-      }
-      return json({ ok: true, match })
+      const { data, error } = await admin.rpc('community_respond_chess_invite', {
+        p_invite_id: body.invite_id,
+        p_user_id: userId,
+        p_accept: !!body.accept,
+      })
+      if (error) return fail(error.message || 'Impossible de traiter cette invitation.', 409)
+      return json(data || { ok: true, match: null })
     }
 
     if (action === 'legal_moves') {
