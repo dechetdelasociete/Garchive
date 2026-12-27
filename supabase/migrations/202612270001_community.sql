@@ -88,6 +88,13 @@ drop policy if exists "community matches readable by players" on public.communit
 create policy "community matches readable by players" on public.community_chess_matches
   for select to authenticated using (auth.uid() = white_user or auth.uid() = black_user);
 
+grant select on public.community_profiles, public.community_polls, public.community_votes,
+  public.community_chess_invites, public.community_chess_matches to authenticated;
+revoke insert, update, delete on public.community_profiles, public.community_polls, public.community_votes,
+  public.community_chess_invites, public.community_chess_matches from anon, authenticated;
+grant all on public.community_profiles, public.community_polls, public.community_votes,
+  public.community_chess_invites, public.community_chess_matches to service_role;
+
 -- Aucune politique d'écriture pour authenticated : toutes les mutations passent
 -- par l'Edge Function community-api, qui vérifie l'identité, les rôles et les règles.
 do $$
